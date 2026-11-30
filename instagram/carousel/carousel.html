@@ -1,0 +1,149 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Wedding Essentials Carousel</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ===== Edit your contact details here ===== */
+  :root{
+    --cream:#F6F0E8; --ink:#2B2522; --gold:#B08D57; --blush:#E9D5C9; --sage:#9BA88F; --muted:#7A6E66;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#ddd;font-family:'Inter',sans-serif;color:var(--ink);display:flex;flex-direction:column;gap:40px;padding:40px;align-items:center}
+  .slide{position:relative;width:1080px;height:1350px;background:var(--cream);overflow:hidden;flex:none}
+  .blob{position:absolute;border-radius:50%}
+  .b1{width:440px;height:440px;background:var(--blush);top:-170px;right:-150px;opacity:.75}
+  .b2{width:360px;height:360px;background:var(--sage);bottom:-170px;left:-140px;opacity:.28}
+  .serif{font-family:'Cormorant Garamond',serif}
+  .kicker{font-size:20px;letter-spacing:.42em;text-transform:uppercase;color:var(--gold);font-weight:500}
+  .rule{display:flex;align-items:center;justify-content:center;gap:18px;color:var(--gold);font-size:22px}
+  .rule span{width:100px;height:1px;background:var(--gold)}
+  .brand{position:absolute;left:0;right:0;bottom:46px;display:flex;justify-content:space-between;padding:0 70px;font-size:16px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);z-index:3}
+  .brand b{color:var(--gold);font-weight:600}
+  .arch{border-radius:999px 999px 18px 18px;overflow:hidden;background:#eee;box-shadow:0 24px 60px rgba(70,50,30,.18);position:relative}
+  .arch img{width:100%;height:100%;object-fit:cover;display:block}
+  .arch-wrap{position:relative;padding:12px;border:1.5px solid var(--gold);border-radius:999px 999px 26px 26px}
+
+  /* ---- Slide 1: cover ---- */
+  .s1 .inner{position:relative;z-index:2;text-align:center;padding-top:110px}
+  .s1 h1{font-weight:400;line-height:.9;margin-top:26px}
+  .s1 h1 .a{display:block;font-size:150px;font-style:italic}
+  .s1 h1 .b{display:block;font-size:108px;letter-spacing:.06em;text-transform:uppercase;margin-top:30px}
+  .s1 .sub{font-size:38px;font-style:italic;color:var(--muted);margin-top:28px}
+  .fan{position:absolute;left:0;right:0;bottom:120px;height:620px;z-index:2}
+  .fan .arch{position:absolute;width:320px;height:490px;border:8px solid #fff}
+  .fan .l{left:95px;bottom:0;transform:rotate(-8deg)}
+  .fan .m{left:365px;bottom:70px;width:350px;height:540px;z-index:2}
+  .fan .r{right:95px;bottom:0;transform:rotate(8deg)}
+  .swipe{position:absolute;right:70px;bottom:46px;z-index:3}
+
+  /* ---- Slides 2-4 ---- */
+  .feat .head{position:relative;z-index:2;text-align:center;padding-top:80px}
+  .feat .num{font-size:20px;letter-spacing:.42em;color:var(--gold);font-weight:500}
+  .feat h2{font-weight:400;font-size:92px;line-height:1;margin-top:16px}
+  .feat h2 i{font-weight:400}
+  .feat .photo{position:absolute;left:50%;transform:translateX(-50%);top:300px;z-index:2}
+  .feat .photo .arch{width:600px;height:880px}
+  .tag{position:absolute;z-index:4;background:#fff;padding:18px 26px;border-radius:14px;box-shadow:0 14px 34px rgba(70,50,30,.16);text-align:left}
+  .tag .t1{font-size:14px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);font-weight:600}
+  .tag .t2{font-family:'Cormorant Garamond',serif;font-size:30px;font-style:italic;margin-top:4px}
+
+  /* ---- Slide 5: order ---- */
+  .s5 .inner{position:relative;z-index:2;text-align:center;padding:110px 90px 0}
+  .s5 h2{font-weight:400;line-height:.9;margin-top:24px}
+  .s5 h2 .a{display:block;font-size:150px;font-style:italic}
+  .s5 h2 .b{display:block;font-size:88px;letter-spacing:.08em;text-transform:uppercase;margin-top:20px}
+  .s5 .lead{font-size:40px;font-style:italic;color:var(--muted);margin:34px 0 50px}
+  .list{display:grid;grid-template-columns:1fr 1fr;gap:22px 26px;text-align:left;margin:0 auto 56px;width:860px}
+  .list div{font-size:26px;display:flex;gap:14px;align-items:center}
+  .list div::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--gold);flex:none}
+  .card{background:#fff;border-radius:26px;padding:42px 50px;box-shadow:0 20px 50px rgba(70,50,30,.12);width:860px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+  .row{display:flex;align-items:center;gap:22px;text-align:left}
+  .ic{width:66px;height:66px;border-radius:50%;background:var(--cream);display:grid;place-items:center;flex:none}
+  .ic svg{width:28px;height:28px;stroke:var(--gold);stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .row .k{font-size:14px;letter-spacing:.28em;text-transform:uppercase;color:var(--muted)}
+  .row .v{font-size:32px;font-weight:500;margin-top:2px}
+  .save{margin-top:56px;display:inline-flex;align-items:center;gap:16px;border:1.5px solid var(--gold);border-radius:999px;padding:20px 40px;font-size:20px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);font-weight:600}
+  .save svg{width:24px;height:24px;stroke:var(--gold);stroke-width:1.8;fill:none}
+</style>
+</head>
+<body>
+
+<!-- ================= 1. COVER ================= -->
+<section class="slide s1" id="s1">
+  <div class="blob b1"></div><div class="blob b2"></div>
+  <div class="inner">
+    <div class="kicker">Meraki Cards</div>
+    <h1 class="serif"><span class="a">Wedding</span><span class="b">Essentials</span></h1>
+    <div class="sub serif">Welcome boards for every function</div>
+  </div>
+  <div class="fan">
+    <div class="arch l"><img src="img/haldi.jpg" style="object-position:20% 50%"></div>
+    <div class="arch m"><img src="img/mehndi.jpg" style="object-position:85% 50%"></div>
+    <div class="arch r"><img src="img/nikah.jpg" style="object-position:50% 45%"></div>
+  </div>
+  <div class="brand"><span><b>Meraki</b> Cards</span><span>Swipe &rarr;</span></div>
+</section>
+
+<!-- ================= 2. HALDI ================= -->
+<section class="slide feat" id="s2">
+  <div class="blob b1"></div><div class="blob b2"></div>
+  <div class="head">
+    <div class="num">01 &nbsp;/&nbsp; HALDI</div>
+    <h2 class="serif">The <i>Haldi</i> Board</h2>
+  </div>
+  <div class="photo"><div class="arch-wrap"><div class="arch"><img src="img/haldi.jpg" style="object-position:30% 50%"></div></div></div>
+  <div class="tag" style="left:70px;top:960px"><div class="t1">Theme</div><div class="t2">Marigold &amp; sunshine</div></div>
+  <div class="brand"><span><b>Meraki</b> Cards</span><span>02 / 05 &rarr;</span></div>
+</section>
+
+<!-- ================= 3. MEHNDI ================= -->
+<section class="slide feat" id="s3">
+  <div class="blob b1"></div><div class="blob b2"></div>
+  <div class="head">
+    <div class="num">02 &nbsp;/&nbsp; MEHNDI</div>
+    <h2 class="serif">The <i>Mehndi</i> Board</h2>
+  </div>
+  <div class="photo"><div class="arch-wrap"><div class="arch"><img src="img/mehndi.jpg" style="object-position:55% 50%"></div></div></div>
+  <div class="tag" style="right:70px;top:960px"><div class="t1">Theme</div><div class="t2">Pink florals &amp; sage</div></div>
+  <div class="brand"><span><b>Meraki</b> Cards</span><span>03 / 05 &rarr;</span></div>
+</section>
+
+<!-- ================= 4. NIKAH ================= -->
+<section class="slide feat" id="s4">
+  <div class="blob b1"></div><div class="blob b2"></div>
+  <div class="head">
+    <div class="num">03 &nbsp;/&nbsp; NIKAH</div>
+    <h2 class="serif">The <i>Nikah</i> Board</h2>
+  </div>
+  <div class="photo"><div class="arch-wrap"><div class="arch"><img src="img/nikah.jpg" style="object-position:50% 45%"></div></div></div>
+  <div class="tag" style="left:70px;top:960px"><div class="t1">Theme</div><div class="t2">Blush watercolour</div></div>
+  <div class="brand"><span><b>Meraki</b> Cards</span><span>04 / 05 &rarr;</span></div>
+</section>
+
+<!-- ================= 5. ORDER NOW ================= -->
+<section class="slide s5" id="s5">
+  <div class="blob b1"></div><div class="blob b2"></div>
+  <div class="inner">
+    <div class="kicker">Meraki Cards</div>
+    <h2 class="serif"><span class="a">Order</span><span class="b">Now</span></h2>
+    <div class="lead serif">Your names, your date, your colours.</div>
+    <div class="list">
+      <div>Haldi, Mehndi &amp; Nikah boards</div>
+      <div>Custom names &amp; dates</div>
+      <div>Matching your theme</div>
+      <div>Invitation cards too</div>
+    </div>
+    <div class="card">
+      <div class="row"><div class="ic"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.2-4.4A9 9 0 1 1 21 12z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1.2-1.4-2-1-1 .8a4 4 0 0 1-2-2l.8-1-1-2z"/></svg></div><div><div class="k">WhatsApp / Call</div><div class="v" id="phone">+91 XXXXX XXXXX</div></div></div>
+      <div class="row"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/></svg></div><div><div class="k">Instagram DM</div><div class="v" id="insta">@your_handle</div></div></div>
+      <div class="row"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 22s-7-7-7-12a7 7 0 0 1 14 0c0 5-7 12-7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></div><div><div class="k">Based in</div><div class="v">Guwahati, Assam</div></div></div>
+    </div>
+    <div class="save"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Save this post</div>
+  </div>
+  <div class="brand"><span><b>Meraki</b> Cards</span><span>05 / 05</span></div>
+</section>
+
+</body>
+</html>
