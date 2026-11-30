@@ -1,0 +1,60 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Wedding Essentials</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#F6F0E8; --ink:#2B2522; --gold:#B08D57; --blush:#E9D5C9; --sage:#9BA88F; --muted:#7A6E66;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{width:1080px;height:1350px;background:var(--cream);font-family:'Inter',sans-serif;color:var(--ink);overflow:hidden}
+  .post{position:relative;width:1080px;height:1350px;padding:90px 90px 80px}
+  .arch{position:absolute;top:60px;left:50%;transform:translateX(-50%);width:820px;height:1230px;border:1.5px solid var(--gold);border-radius:410px 410px 24px 24px;opacity:.55}
+  .blob{position:absolute;border-radius:50%;filter:blur(2px)}
+  .b1{width:420px;height:420px;background:var(--blush);top:-140px;right:-140px;opacity:.7}
+  .b2{width:340px;height:340px;background:var(--sage);bottom:-150px;left:-120px;opacity:.28}
+  .inner{position:relative;z-index:2;text-align:center;height:100%;display:flex;flex-direction:column;align-items:center}
+  .kicker{margin-top:110px;font-size:20px;letter-spacing:.42em;text-transform:uppercase;color:var(--gold);font-weight:500}
+  h1{font-family:'Cormorant Garamond',serif;font-weight:400;line-height:.92;margin-top:28px}
+  h1 .a{display:block;font-size:150px;font-style:italic}
+  h1 .b{display:block;margin-top:34px;font-size:112px;letter-spacing:.06em;text-transform:uppercase}
+  .rule{display:flex;align-items:center;gap:18px;margin:34px 0 40px;color:var(--gold)}
+  .rule span{width:110px;height:1px;background:var(--gold)}
+  .grid{display:grid;grid-template-columns:repeat(3,200px);gap:34px 40px}
+  .item{display:flex;flex-direction:column;align-items:center;gap:16px}
+  .icon{width:110px;height:110px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 10px 30px rgba(176,141,87,.14)}
+  .icon svg{width:54px;height:54px;stroke:var(--ink);stroke-width:1.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .label{font-size:19px;letter-spacing:.16em;text-transform:uppercase;font-weight:500}
+  .foot{margin-top:auto;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:34px;color:var(--muted)}
+  .save{margin-top:14px;font-size:16px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="post">
+  <div class="blob b1"></div><div class="blob b2"></div>
+  <div class="arch"></div>
+  <div class="inner">
+    <div class="kicker">The Checklist</div>
+    <h1><span class="a">Wedding</span><span class="b">Essentials</span></h1>
+    <div class="rule"><span></span>&#10086;<span></span></div>
+
+    <div class="grid">
+      <div class="item"><div class="icon"><svg viewBox="0 0 48 48"><circle cx="19" cy="29" r="11"/><circle cx="29" cy="29" r="11"/><path d="M21 12l3-5 3 5-3 4z"/></svg></div><div class="label">Rings</div></div>
+      <div class="item"><div class="icon"><svg viewBox="0 0 48 48"><path d="M19 6v8l-5 8 4 2-8 18h28l-8-18 4-2-5-8V6"/><path d="M19 14h10"/></svg></div><div class="label">The Dress</div></div>
+      <div class="item"><div class="icon"><svg viewBox="0 0 48 48"><circle cx="24" cy="15" r="5"/><circle cx="15" cy="21" r="5"/><circle cx="33" cy="21" r="5"/><path d="M24 26v16M24 34l-6-4M24 32l6-4"/></svg></div><div class="label">Bouquet</div></div>
+      <div class="item"><div class="icon"><svg viewBox="0 0 48 48"><path d="M10 8h22l6 6v26H10z"/><path d="M16 18h16M16 24h16M16 30h10"/></svg></div><div class="label">Vows</div></div>
+      <div class="item"><div class="icon"><svg viewBox="0 0 48 48"><rect x="8" y="14" width="32" height="24" rx="3"/><circle cx="24" cy="26" r="7"/><path d="M17 14l3-5h8l3 5"/></svg></div><div class="label">Photographer</div></div>
+      <div class="item"><div class="icon"><svg viewBox="0 0 48 48"><path d="M24 40S8 30 8 18a8 8 0 0 1 16-2 8 8 0 0 1 16 2c0 12-16 22-16 22z"/></svg></div><div class="label">Your Person</div></div>
+      <div class="item"><div class="icon"><svg viewBox="0 0 48 48"><path d="M24 42s-12-12-12-22a12 12 0 0 1 24 0c0 10-12 22-12 22z"/><circle cx="24" cy="20" r="4"/></svg></div><div class="label">Venue</div></div>
+      <div class="item"><div class="icon"><svg viewBox="0 0 48 48"><rect x="10" y="30" width="28" height="10" rx="1"/><rect x="14" y="21" width="20" height="9" rx="1"/><rect x="18" y="13" width="12" height="8" rx="1"/><path d="M24 13V8"/></svg></div><div class="label">The Cake</div></div>
+      <div class="item"><div class="icon"><svg viewBox="0 0 48 48"><path d="M18 34V10l20-4v24"/><circle cx="13" cy="34" r="5"/><circle cx="33" cy="30" r="5"/></svg></div><div class="label">Playlist</div></div>
+    </div>
+
+    <div class="foot">Something old, something new…</div>
+    <div class="save">Save this for the big day</div>
+  </div>
+</div>
+</body>
+</html>
