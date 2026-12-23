@@ -1011,7 +1011,14 @@ function fullView(o) {
       imageSrc(p, meta().preview).then(src => { if (keys[i] === key()) img.src = src; }).catch(() => { page.classList.remove("loading"); img.alt = "Couldn't load this page"; });
       closeSheet(); mid();
     };
-    function closeSheet() { sheet.hidden = true; sheet.innerHTML = ""; form = null; drawPins(); }
+    function closeSheet() { sheet.hidden = true; sheet.innerHTML = ""; form = null; scroll.style.paddingBottom = ""; drawPins(); }
+    // Keeps the pin in view above the correction box.
+    const liftPin = () => requestAnimationFrame(() => {
+      scroll.style.paddingBottom = (sheet.offsetHeight + 12) + "px";
+      const pin = $("#fvPins .pin.new", d) || $("#fvPins .pin", d);
+      if (pin) { const r = pin.getBoundingClientRect(), sr = scroll.getBoundingClientRect(), room = sr.height - sheet.offsetHeight;
+        if (r.top - sr.top > room - 40 || r.top < sr.top) scroll.scrollTop += (r.top - sr.top) - room / 2; }
+    });
     // The correction box slides up over the bottom of the screen; the page stays in view above it.
     function openSheet(item, index, readOnly) {
       const editing = index !== null && index !== undefined;
@@ -1028,7 +1035,7 @@ function fullView(o) {
       const redrawNewPin = () => drawPins(editing ? [{ ...it, kind: "new", num: "" }] : [{ ...it, kind: "new" }]);
       redrawNewPin();
       sheet.innerHTML = corrFormHTML(it, editing, true);
-      sheet.hidden = false;
+      sheet.hidden = false; liftPin();
       form.move = (x, y) => { it.x = x; it.y = y; redrawNewPin(); fillFormCrop(sheet, p, o.draft, it); };
       bindCorrForm(sheet, it, {
         project: p, draft: o.draft,
