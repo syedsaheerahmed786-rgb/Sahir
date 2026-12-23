@@ -917,11 +917,23 @@ const dlg = $("#dlg");
 function openDialog(html, bind, full) {
   dlg.className = full === true ? "full" : full || "";
   dlg.innerHTML = html;
+  dlg.style.cssText = "";
   dlg.showModal();
+  placeInFrame();
   $$("[data-close]", dlg).forEach(b => b.addEventListener("click", e => { e.preventDefault(); dlg.close(); }));
   bind && bind(dlg);
 }
 dlg.addEventListener("click", e => { if (e.target === dlg && !dlg.classList.contains("full")) dlg.close(); });
+// Inside a dashboard the frame is taller than the screen: put dialogs where the editor is looking.
+function placeInFrame() {
+  if (!EMBED || !window.frameElement) return;
+  try {
+    const r = window.frameElement.getBoundingClientRect(), H = parent.innerHeight;
+    const top = Math.max(0, -r.top), vis = Math.max(320, Math.min(H, r.bottom) - Math.max(0, r.top));
+    if (dlg.classList.contains("full")) dlg.style.cssText = `position:fixed;top:${top}px;height:${vis}px;max-height:${vis}px`;
+    else dlg.style.cssText = `margin:${top + 16}px auto auto;max-height:${vis - 32}px;overflow:auto`;
+  } catch (e) { /* not the same site */ }
+}
 function confirmDialog(title, body, okLabel, okClass = "primary") {
   return new Promise(res => {
     openDialog(`<form method="dialog"><h2>${esc(title)}</h2><div>${body}</div>
