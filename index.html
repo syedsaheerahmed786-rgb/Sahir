@@ -258,6 +258,13 @@ dialog.full { width: 100vw; max-width: 100vw; height: 100vh; height: 100dvh; max
   .panel { padding: 16px; border-radius: 16px; }
   .stage-hint .btn { width: 100%; }
 }
+/* embedded in a dashboard (?embed=1): no site header, tighter spacing */
+body.embed { background: transparent; }
+body.embed .wrap { padding: 8px 4px 24px; gap: 12px; max-width: none; }
+body.embed .top, body.embed .wrap > a.small[href="#/"] { display: none; }
+body.embed .panel { padding: 14px; border-radius: 14px; box-shadow: none; }
+body.embed h1 { font-size: 1.25rem !important; }
+body.embed .grid-2 { gap: 12px; }
 /* v2: corrections made easy */
 .top-right > span { max-width: 46vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
@@ -284,7 +291,7 @@ dialog.full { width: 100vw; max-width: 100vw; height: 100vh; height: 100dvh; max
 .fv-coach .btn { background: #fff !important; color: var(--ink) !important; }
 .fv-sheet .hint-move { font-size: .78rem; color: var(--muted); }
 .fv-sheet { max-height: 72%; overflow: auto; }
-.fv-sheet .sheet-top { display: flex; gap: 10px; align-items: flex-start; }
+.sheet-top { display: flex; gap: 10px; align-items: flex-start; }
 .fv-sheet .sheet-top .crop { width: 76px; height: 76px; }
 .prog { height: 6px; border-radius: 99px; background: var(--sunk); overflow: hidden; }
 .prog i { display: block; height: 100%; background: var(--ok); }
@@ -320,6 +327,9 @@ dialog.full { width: 100vw; max-width: 100vw; height: 100vh; height: 100dvh; max
 /* ======================= settings ======================= */
 // ?demo=1 tries the portal with made-up files saved only in this browser (nothing reaches the Google Sheet).
 const DEMO_URL = new URLSearchParams(location.search).has("demo");
+// ?embed=1 shows the editor screens inside a dashboard's order panel; #/order/ORD-… opens that order's file.
+const EMBED = new URLSearchParams(location.search).has("embed");
+if (EMBED) document.body.classList.add("embed");
 const CONFIG = {
   // Web-app URL of apps-script/ApprovalPortal.gs (it ends in /exec). See README.md.
   // Leave it empty to try the portal in demo mode: everything is then saved only in this browser.
@@ -942,7 +952,7 @@ function fullView(o) {
   openDialog(`<div class="fv">
     <div class="fv-bar"><button class="btn" data-close aria-label="Close full view">✕</button><b id="fvTitle"></b>
       <span class="row" style="gap:6px"><button class="btn" data-z="-1" aria-label="Zoom out">−</button><button class="btn" data-z="1" aria-label="Zoom in">+</button></span></div>
-    <div class="fv-scroll" id="fvScroll"><div class="fv-page ${o.editable ? "tap" : ""}" id="fvPage"><img id="fvImg" alt="" draggable="false"><div id="fvPins"></div></div></div>
+    <div class="fv-scroll" id="fvScroll"><div class="fv-page ${o.editable ? "tap" : ""}" id="fvPage"><img id="fvImg" alt="Design page: tap a spot to mark a correction" draggable="false"><div id="fvPins"></div></div></div>
     <div class="fv-foot"><button class="btn" id="fvPrev" aria-label="Previous page">‹</button>
       <span id="fvMid" style="flex:1;display:flex;justify-content:center"></span>
       <button class="btn" id="fvNext" aria-label="Next page">›</button></div>
@@ -1302,7 +1312,7 @@ function correctionItem(cfg, m, opts = {}) {
   const where = m.photoOnly ? (m.page ? slotLabel(cfg, m.page) + " · photo" : "Photo")
     : m.page ? slotLabel(cfg, m.page) + (pinned ? " · pin " + m.num : "") : "General";
   const v2 = opts.v2;
-  const text = m.photoOnly ? String(m.text).replace(PHOTO_MARK, "Photo") : m.text;
+  const text = m.photoOnly ? String(m.text).replace(PHOTO_MARK, "Photo") : m.photoFile ? String(m.text).replace(/ \(photo attached\)$/, "") : m.text;
   const photo = m.photoFile ? `<span class="photo"><img data-file="${esc(m.photoFile)}" alt="Photo from the customer">Photo · tap to see it big</span>`
     : m.photo ? `<span class="photo"><img data-pp="${esc(m.photo)}" alt="Your photo">Photo added</span>` : "";
   return `<li class="citem ${m.kind} ${v2 ? "v2" : ""} ${v2 && !pinned ? "nocrop" : ""}" data-num="${m.num}" ${m.page ? `data-page="${esc(m.page)}"` : ""}>
@@ -1896,6 +1906,11 @@ function renderNew() {
     } catch (err) { toast(err.message, true); btn.disabled = false; btn.textContent = "Create file"; }
   });
   setMode(newMode);
+  if (NEW_PREFILL) {
+    setMode("order");
+    $("#orderSearch input").value = NEW_PREFILL; NEW_PREFILL = "";
+    $("#orderSearch").requestSubmit();
+  }
 }
 
 /* ======================= editor: customer file ======================= */
@@ -2450,6 +2465,27 @@ addEventListener("beforeunload", e => {
   if (store.get(pendingKey(C.view), []).length) { e.preventDefault(); e.returnValue = ""; }
 });
 
+/* ======================= open by order ID (dashboard links) ======================= */
+let NEW_PREFILL = "";
+async function renderOrderLink(orderId) {
+  app.innerHTML = editorHeader() + `<div class="panel empty"><span class="spinner"></span><span class="small muted">Finding the approval file for ${esc(orderId)}…</span></div>`;
+  bindHeader();
+  try {
+    const found = await api.orders(orderId);
+    const o = found.find(x => String(x.orderId || "").toLowerCase() === orderId.toLowerCase());
+    const files = (o && o.files) || [];
+    if (files.length) { location.replace("#/p/" + encodeURIComponent(files[files.length - 1].id)); return; }
+  } catch (e) { /* fall through to a new file */ }
+  NEW_PREFILL = orderId;
+  location.replace("#/new");
+}
+// Inside a dashboard: tell it how tall the page is, so its frame fits without a second scroll bar.
+if (EMBED && parent !== window) {
+  const tell = () => parent.postMessage({ merakiApprovalHeight: Math.ceil(document.documentElement.scrollHeight) }, location.origin);
+  new ResizeObserver(tell).observe(document.documentElement);
+  addEventListener("load", tell);
+}
+
 /* ======================= routing ======================= */
 let routeId = 0;
 function route() {
@@ -2458,6 +2494,7 @@ function route() {
   if (!auth) return renderLogin();
   const h = location.hash;
   if (h.startsWith("#/p/")) return renderProject(decodeURIComponent(h.slice(4)));
+  if (h.startsWith("#/order/")) return renderOrderLink(decodeURIComponent(h.slice(8)));
   if (h === "#/new") return renderNew();
   renderDashboard();
 }
