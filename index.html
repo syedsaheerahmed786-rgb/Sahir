@@ -265,6 +265,8 @@ body.embed .top, body.embed .wrap > a.small[href="#/"] { display: none; }
 body.embed .panel { padding: 14px; border-radius: 14px; box-shadow: none; }
 body.embed h1 { font-size: 1.25rem !important; }
 body.embed .grid-2 { gap: 12px; }
+/* in a narrow panel, the corrections come before the design */
+@media (max-width: 900px) { body.embed #tabBody .grid-2 > section.panel { order: -1; } }
 /* v2: corrections made easy */
 .top-right > span { max-width: 46vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
