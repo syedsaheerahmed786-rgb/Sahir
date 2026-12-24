@@ -2337,6 +2337,7 @@ function drawCustomer() {
         </section>` : sentHere.length || extraPhotos.length ? `<section class="panel"><h2>Corrections on draft ${n}</h2><ul class="clist">${sentHere.map(m => correctionItem(cfg, m, { v2: true })).join("")}${extraPhotos.map(m => correctionItem(cfg, m, { v2: true })).join("")}</ul></section>` : ""}
         <details class="panel" ${msgCount ? "open" : ""}><summary style="cursor:pointer"><h2 style="display:inline">Messages</h2> <span class="small muted">${msgCount || "none yet"}</span></summary>
           ${shared(p).slice().reverse().map(x => `<div style="display:flex;flex-direction:column;gap:6px;margin-top:10px"><span class="eyebrow">Draft ${x.n}</span>${threadHTML(p, x.n, "customer", x.n === n)}</div>`).join("")}</details>
+        ${problemLink(p)}
       </div>
     </div>`;
 
@@ -2488,6 +2489,16 @@ addEventListener("beforeunload", e => {
 
 /* ======================= open by order ID (dashboard links) ======================= */
 let NEW_PREFILL = "";
+// "Report a problem": opens the Hub tracking page for this order with the problem form open.
+// The customer confirms with the phone number they booked with; the report reaches the team's Today page.
+function problemLink(p) {
+  const oid = (p.order || {}).orderId || (p.orderInfo || {}).orderId || "";
+  if (!oid) return "";
+  const hub = location.pathname.includes("approval-test") ? "/meraki-hub-test/" : "/meraki-hub/";
+  return `<section class="panel"><h2>Something wrong?</h2><p class="small muted">Not a design change, but a problem with your order, like a delay, delivery or payment? Tell us here.</p>
+    <a class="btn" href="${hub}?track=${encodeURIComponent(oid)}&problem=1" target="_blank" rel="noopener">Report a problem</a></section>`;
+}
+
 async function renderOrderLink(orderId) {
   app.innerHTML = editorHeader() + `<div class="panel empty"><span class="spinner"></span><span class="small muted">Finding the approval file for ${esc(orderId)}…</span></div>`;
   bindHeader();
