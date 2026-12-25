@@ -10,6 +10,17 @@
   var WA = '916003659475';
 
   var css = [
+    '.bd-zv{position:fixed;inset:0;z-index:100000;background:rgba(20,8,12,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:pan-y;animation:bdzv .18s ease}',
+    '@keyframes bdzv{from{opacity:0}to{opacity:1}}',
+    '.bd-zv img{max-width:94vw;max-height:66vh;object-fit:contain;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.5);transition:transform .2s;user-select:none;-webkit-user-drag:none}',
+    '.bd-zv img.bd-zoomed{transform:scale(1.8);cursor:zoom-out}',
+    '.bd-zv-x{position:absolute;top:14px;right:14px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:24px;cursor:pointer}',
+    '.bd-zv-nav{position:absolute;top:45%;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:26px;cursor:pointer}',
+    '.bd-zv-prev{left:10px}.bd-zv-next{right:10px}',
+    '.bd-zv-t{color:#fff;font-weight:700;font-size:16px;margin-top:16px;text-align:center}',
+    '.bd-zv-p{color:#f5c2cf;font-size:14px;margin-top:2px}',
+    '.bd-zv-c{color:rgba(255,255,255,.6);font-size:12px;margin-top:6px}',
+    '.bd-zv-go{margin-top:14px;background:#a8123c;color:#fff;border:0;border-radius:999px;padding:13px 34px;font-weight:700;font-size:15px;letter-spacing:.03em;cursor:pointer}',
     '.bd-grid>*{min-width:0}',
     '.bd-as{display:flex;align-items:center;gap:6px;margin-top:6px}.bd-as span{font-size:11px;font-weight:700;color:#8b1538;flex:none}.bd-as input{flex:1;min-width:0;border:1px dashed #e7c3cf;background:#fff8fa;border-radius:10px;padding:7px 10px;font-size:14px;color:#1a0510}.bd-as input::placeholder{color:#c9a3b0;font-size:12px}.bd-as.busy input{background:linear-gradient(90deg,#fff8fa,#fde7ee,#fff8fa);background-size:200% 100%;animation:bdAs 1s linear infinite}@keyframes bdAs{to{background-position:-200% 0}}.bd-as-note{font-size:11px;color:#9a7f88;margin:4px 0 0}',
     '.bd-group{border:1px solid #f0e6e9;border-radius:16px;padding:14px 14px 12px;background:#fffdfd;animation:bdIn .35s ease both}',
@@ -349,6 +360,66 @@
     var all = pickerButtons();
     for (var i = 0; i < all.length; i++) { var c = cardOf(all[i], all); if (c && c.contains(e.target)) { all[i].click(); return; } }
   });
+
+  // Design pickers: first tap opens a big view with swipe and zoom, "Choose this design" picks it
+  function pickerGrid(view) {
+    var best = null, bestN = 0;
+    Array.prototype.forEach.call(view.querySelectorAll('div'), function (d) {
+      var n = 0; for (var i = 0; i < d.children.length; i++) if (d.children[i].querySelector('img')) n++;
+      if (n > bestN) { bestN = n; best = d; }
+    });
+    return bestN >= 3 ? best : null;
+  }
+  function pickerViews() {
+    return Array.prototype.filter.call(document.querySelectorAll('h3'), function (h) { return /^select (a cover|card inside)$/i.test(h.textContent.trim()); })
+      .map(function (h) { var v = h; while (v.parentElement && !v.querySelector('button')) v = v.parentElement; while (v.parentElement && !/back to form/i.test(v.textContent.slice(0, 40))) v = v.parentElement; return v; });
+  }
+  function bigImg(tile) {
+    var imgs = tile.querySelectorAll('img'), best = imgs[0];
+    Array.prototype.forEach.call(imgs, function (im) { if ((im.naturalWidth || 0) > (best.naturalWidth || 0)) best = im; });
+    return best ? (best.currentSrc || best.src) : '';
+  }
+  var zvPicking = false;
+  function openViewer(tiles, idx, isInside) {
+    var box = document.createElement('div'); box.className = 'bd-zv';
+    box.innerHTML = '<button class="bd-zv-x" aria-label="Close">×</button><button class="bd-zv-nav bd-zv-prev" aria-label="Previous">‹</button><img alt=""><button class="bd-zv-nav bd-zv-next" aria-label="Next">›</button><div class="bd-zv-t"></div><div class="bd-zv-p"></div><div class="bd-zv-c"></div><button class="bd-zv-go">Choose this design</button>';
+    document.body.appendChild(box);
+    var img = box.querySelector('img');
+    function show(i) {
+      idx = (i + tiles.length) % tiles.length;
+      var t = tiles[idx], ps = t.querySelectorAll('p');
+      img.classList.remove('bd-zoomed'); img.src = bigImg(t);
+      box.querySelector('.bd-zv-t').textContent = ps[0] ? ps[0].textContent : (isInside ? 'Inside design ' + (idx + 1) : '');
+      box.querySelector('.bd-zv-p').textContent = ps[1] ? ps[1].textContent + ' / card' : (isInside ? 'Included' : '');
+      box.querySelector('.bd-zv-c').textContent = (idx + 1) + ' of ' + tiles.length + ' · swipe or use the arrows · tap the picture to zoom';
+    }
+    function close() { document.removeEventListener('keydown', key); box.remove(); }
+    function key(e) { if (e.key === 'Escape') close(); else if (e.key === 'ArrowLeft') show(idx - 1); else if (e.key === 'ArrowRight') show(idx + 1); }
+    document.addEventListener('keydown', key);
+    box.querySelector('.bd-zv-x').onclick = close;
+    box.querySelector('.bd-zv-prev').onclick = function () { show(idx - 1); };
+    box.querySelector('.bd-zv-next').onclick = function () { show(idx + 1); };
+    img.onclick = function () { img.classList.toggle('bd-zoomed'); };
+    box.addEventListener('click', function (e) { if (e.target === box) close(); });
+    box.querySelector('.bd-zv-go').onclick = function () { var t = tiles[idx]; close(); zvPicking = true; try { t.click(); } finally { zvPicking = false; } };
+    var sx = null;
+    box.addEventListener('touchstart', function (e) { if (e.touches.length === 1) sx = e.touches[0].clientX; }, {passive: true});
+    box.addEventListener('touchend', function (e) { if (sx === null || img.classList.contains('bd-zoomed')) return; var dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 45) show(idx + (dx < 0 ? 1 : -1)); });
+    show(idx);
+  }
+  document.addEventListener('click', function (e) {
+    if (zvPicking || e.target.closest('.bd-zv')) return;
+    var views = pickerViews();
+    for (var v = 0; v < views.length; v++) {
+      var grid = pickerGrid(views[v]); if (!grid || !grid.contains(e.target)) continue;
+      var tiles = Array.prototype.filter.call(grid.children, function (c) { return c.querySelector('img'); });
+      for (var i = 0; i < tiles.length; i++) if (tiles[i].contains(e.target)) {
+        e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+        openViewer(tiles, i, /inside/i.test(views[v].textContent.slice(0, 60)));
+        return;
+      }
+    }
+  }, true);
 
   function clearBad(w) {
     if (!w) return; w.classList.remove('bd-bad');
