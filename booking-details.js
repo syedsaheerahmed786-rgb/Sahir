@@ -37,6 +37,9 @@
     '.bd-more>summary::-webkit-details-marker{display:none}.bd-more>summary small{display:block;font-weight:500;color:#8a7d83;font-size:11px;margin-top:2px}.bd-more>summary i{font-style:normal;color:#b31237;font-size:18px;transition:transform .2s}',
     '.bd-more[open]>summary i{transform:rotate(45deg)}.bd-more .bd-grid{padding:0 14px 14px}',
     '.bd-qty{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}',
+    '.bd-sub{font-size:11px;font-weight:800;color:#1a0510;margin:12px 0 6px}.bd-blk:first-child .bd-sub{margin-top:0}',
+    '.bd-cari-row{display:flex;gap:12px;align-items:center}#bd-cari-sample{width:84px;height:84px;object-fit:cover;border-radius:12px;flex:none;border:1px solid #f0e6e9}',
+    '.bd-group+.bd-group{margin-top:0}',
     '@keyframes bdIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}'
   ].join('');
 
@@ -90,29 +93,42 @@
       field('bd-bride-parents', 'Bride\'s parents', {ph: 'e.g. Mr. & Mrs. Anil Das', optional: true}) +
       field('bd-groom-parents', 'Groom\'s parents', {ph: 'e.g. Mr. & Mrs. Rakesh Bora', optional: true}) +
       '</div></div>');
-    var g3 = el('<div class="bd-group"><p class="bd-h"><span>1</span> When &amp; where</p><div class="bd-grid" id="bd-when"></div></div>');
-    var g5 = el('<div class="bd-group"><p class="bd-h"><span>2</span> Your contact</p><div class="bd-grid" id="bd-contact"></div></div>');
-    var g4 = el('<details class="bd-more"><summary><span>Add more details <span class="bd-opt">(optional)</span><small>Regards, location QR, caricature photos, notes, written content file</small></span><i>+</i></summary><div class="bd-grid">' +
-      '<div class="bd-full"><span class="form-label">Regards / compliments from</span>' +
+    function whenBlock(p, title, full) {
+      return '<div class="bd-blk" data-blk="' + p + '"><p class="bd-sub">' + title + '</p><div class="bd-grid" id="bd-' + p + '-grid">' +
+        (full ? field('bd-' + p + '-date', 'Date', {type: 'date', req: true}) : '') +
+        field('bd-' + p + '-time', 'Time', {ph: 'e.g. 7 PM onwards', req: true}) +
+        field('bd-' + p + '-venue', 'Venue', {ph: 'Hall / hotel name, town', full: true, req: true}) +
+        field('bd-' + p + '-location', 'Location link (for the QR code)', {ph: 'Paste a Google Maps link', full: true, type: 'url', inputmode: 'url', optional: true}) +
+        '</div></div>';
+    }
+    var g3 = el('<div class="bd-group"><p class="bd-h"><span>1</span> When &amp; where</p>' +
+      '<div class="bd-f" data-f="bd-for" style="margin-bottom:10px"><span class="form-label">Invitation for<span class="bd-req">*</span></span><div class="bd-chips" id="bd-for">' +
+      ['Wedding', 'Reception only', 'Both'].map(function (s) { return '<button type="button" class="bd-chip" data-v="' + s + '">' + s + '</button>'; }).join('') +
+      '</div><p class="bd-msg"></p></div>' +
+      '<div id="bd-when-blocks" style="display:none">' + whenBlock('a', 'Wedding', false) + '<div id="bd-b-wrap" style="display:none">' + whenBlock('b', 'Reception', true) + '</div></div></div>');
+    var g6 = el('<div class="bd-group"><p class="bd-h"><span>2</span> Caricature</p><div class="bd-cari-row">' +
+      '<img id="bd-cari-sample" alt="Bride and groom illustration on a card" style="display:none">' +
+      '<div style="flex:1"><label class="bd-toggle"><input type="checkbox" id="bd-cari"> Do you want an illustration of the bride &amp; groom on the front page?</label>' +
+      '<p class="bd-hint">Like the sample: we draw the couple from your photos.</p></div></div>' +
+      '<div id="bd-cari-box" style="display:none;margin-top:10px"><div class="bd-drop" data-kind="caricature">Upload clear photos of the bride &amp; groom<br><small style="color:#a0959a">Front-facing photos work best · up to 8 · or send them on WhatsApp later</small></div><div class="bd-files" data-for="caricature"></div></div></div>');
+    var g7 = el('<div class="bd-group"><p class="bd-h"><span>3</span> Regards <span class="bd-opt">(optional)</span></p>' +
       '<div id="bd-regards-list" class="bd-members"></div>' +
-      '<button type="button" id="bd-add-member" class="bd-add">+ Add member</button></div>' +
-      field('bd-location', 'Venue location link (for the QR code)', {ph: 'Paste a Google Maps link', full: true, type: 'url', inputmode: 'url'}) +
-      '<div class="bd-full"><label class="bd-toggle"><input type="checkbox" id="bd-cari"> I want a caricature of the bride &amp; groom</label>' +
-      '<div id="bd-cari-box" style="display:none;margin-top:8px"><div class="bd-drop" data-kind="caricature">Upload clear photos of the bride &amp; groom<br><small style="color:#a0959a">Front-facing photos work best · up to 8 · or send them on WhatsApp later</small></div><div class="bd-files" data-for="caricature"></div></div></div>' +
-      field('bd-notes', 'Special notes', {ph: 'A verse, blessing line, extra functions, RSVP names, anything else', long: true, full: true}) +
+      '<button type="button" id="bd-add-member" class="bd-add">+ Add member</button></div>');
+    var g4 = el('<div class="bd-group"><p class="bd-h"><span>4</span> Special notes &amp; customisation <span class="bd-opt">(optional)</span></p><div class="bd-grid">' +
+      field('bd-notes', 'Special notes', {ph: 'Changes you want, a verse or blessing line, extra functions, RSVP names', long: true, full: true}) +
       '<div class="bd-full"><span class="form-label">Written content as a file</span>' +
       '<div class="bd-drop" data-kind="content">Upload a photo, PDF or Word file of your written content</div><div class="bd-files" data-for="content"></div></div>' +
-      '</div></details>');
+      '</div></div>');
+    var g5 = el('<div class="bd-group"><p class="bd-h"><span>5</span> Your contact</p><div class="bd-grid" id="bd-contact"></div></div>');
 
     // Order: designs (already at top) → quantity + date → groups 1-5 → info and total
-    var whenGrid = g3.querySelector('#bd-when');
+    var whenGrid = g3.querySelector('#bd-a-grid');
     // Move the event date into "When & where", keep quantity on its own row
     var dateBox = form.querySelector('input[name="date"]').closest('div');
     dateBox.classList.add('bd-f'); dateBox.dataset.f = 'date'; dateBox.insertAdjacentHTML('beforeend', '<p class="bd-hint">Tap to pick from the calendar</p><p class="bd-msg"></p>');
-    whenGrid.appendChild(dateBox);
-    whenGrid.insertAdjacentHTML('beforeend', field('bd-time', 'Time', {ph: 'e.g. 7 PM onwards', req: true}) + field('bd-venue', 'Venue', {ph: 'Hall / hotel name, town', full: true, req: true}));
-    if (dateNote) whenGrid.appendChild(Object.assign(dateNote, {}));
-    if (dateNote) dateNote.classList.add('bd-full');
+    if (dateLabel) dateLabel.innerHTML = 'Date<span class="bd-req">*</span>';
+    whenGrid.insertBefore(dateBox, whenGrid.firstChild);
+    if (dateNote) { dateNote.classList.add('bd-full'); whenGrid.appendChild(dateNote); }
     qtyGrid.classList.remove('grid-cols-2');
     // Quantity and event share one row
     qtyGrid.classList.add('bd-qrow');
@@ -122,7 +138,7 @@
     contact.appendChild(nameBox); contact.appendChild(waBox); pinBox.classList.add('bd-full'); contact.appendChild(pinBox);
 
     var anchor = qtyGrid.nextSibling;
-    [g1, g3, g5, g4].forEach(function (g) { form.insertBefore(g, anchor); });
+    [g1, g3, g6, g7, g4, g5].forEach(function (g) { form.insertBefore(g, anchor); });
     var qIn = document.getElementById('booking-quantity');
     var qBox = el('<div class="bd-qty">' + [100, 150, 200, 300, 500].map(function (n) { return '<button type="button" class="bd-chip" data-q="' + n + '">' + n + '</button>'; }).join('') + '</div>');
     qtyGrid.parentNode.insertBefore(qBox, qtyGrid.nextSibling);
@@ -136,7 +152,27 @@
     g1.querySelectorAll('.bd-chip').forEach(function (b) {
       b.addEventListener('click', function () { g1.querySelectorAll('.bd-chip').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); clearBad(document.querySelector('[data-f="bd-side"]')); });
     });
-    var list = g4.querySelector('#bd-regards-list');
+    g3.querySelectorAll('#bd-for .bd-chip').forEach(function (b) {
+      b.addEventListener('click', function () {
+        g3.querySelectorAll('#bd-for .bd-chip').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on');
+        clearBad(document.querySelector('[data-f="bd-for"]'));
+        var v = b.dataset.v;
+        g3.querySelector('#bd-when-blocks').style.display = '';
+        g3.querySelector('[data-blk="a"] .bd-sub').textContent = v === 'Reception only' ? 'Reception' : 'Wedding';
+        g3.querySelector('[data-blk="a"] .bd-sub').style.display = v === 'Both' ? '' : 'none';
+        g3.querySelector('#bd-b-wrap').style.display = v === 'Both' ? '' : 'none';
+        var ev = document.getElementById('bd-event');
+        if (ev && (!ev.value || ev.dataset.auto)) { ev.value = v === 'Both' ? 'Wedding & Reception' : v === 'Reception only' ? 'Reception' : 'Wedding'; ev.dataset.auto = '1'; clearBad(ev.closest('.bd-f')); }
+      });
+    });
+    var bd = g3.querySelector('#bd-b-date'); if (bd) bd.min = new Date().toISOString().slice(0, 10);
+    fetch('/meraki-cards-test/products.php').then(function (r) { return r.json(); }).then(function (j) {
+      var arr = Array.isArray(j) ? j : (j.products || []);
+      var p = arr.filter(function (x) { return /caricature/i.test(x.title || ''); })[0]; if (!p) return;
+      var src = p.image || (p.images && p.images[0]) || ''; if (typeof src === 'object') src = src.url || '';
+      if (src) { var im = g6.querySelector('#bd-cari-sample'); im.src = src; im.style.display = ''; }
+    }).catch(function () {});
+    var list = g7.querySelector('#bd-regards-list');
     function addMember(v) {
       var row = el('<div class="bd-member"><input type="text" class="form-input" placeholder="Name, e.g. Mr. & Mrs. Anil Das"><button type="button" aria-label="Remove name">×</button></div>');
       row.querySelector('input').value = v || '';
@@ -145,15 +181,15 @@
       return row.querySelector('input');
     }
     addMember(); addMember();
-    g4.querySelector('#bd-add-member').addEventListener('click', function () { if (list.children.length < 20) addMember().focus(); });
-    var cari = g4.querySelector('#bd-cari');
-    cari.addEventListener('change', function () { cari.dataset.touched = '1'; g4.querySelector('#bd-cari-box').style.display = cari.checked ? '' : 'none'; });
+    g7.querySelector('#bd-add-member').addEventListener('click', function () { if (list.children.length < 20) addMember().focus(); });
+    var cari = g6.querySelector('#bd-cari');
+    cari.addEventListener('change', function () { cari.dataset.touched = '1'; g6.querySelector('#bd-cari-box').style.display = cari.checked ? '' : 'none'; });
     // Caricature designs: open the extras and tick caricature for them
     setInterval(function () {
       var t = (document.getElementById('booking-product-title') || {}).value || '';
-      if (/caricature/i.test(t) && !cari.dataset.touched && !cari.checked) { cari.checked = true; g4.open = true; g4.querySelector('#bd-cari-box').style.display = ''; }
+      if (/caricature/i.test(t) && !cari.dataset.touched && !cari.checked) { cari.checked = true; g6.querySelector('#bd-cari-box').style.display = ''; }
     }, 1000);
-    g4.querySelectorAll('.bd-drop').forEach(function (d) {
+    form.querySelectorAll('.bd-drop').forEach(function (d) {
       var kind = d.dataset.kind;
       var inp = document.createElement('input');
       inp.type = 'file'; inp.multiple = true; inp.style.display = 'none';
@@ -165,7 +201,7 @@
       d.addEventListener('drop', function (e) { e.preventDefault(); d.style.borderColor = ''; addFiles(kind, e.dataTransfer.files); });
       inp.addEventListener('change', function () { addFiles(kind, inp.files); inp.value = ''; });
     });
-    form.addEventListener('input', function (e) { clearBad(e.target.closest && e.target.closest('.bd-f')); });
+    form.addEventListener('input', function (e) { if (e.target.id === 'bd-event') delete e.target.dataset.auto; clearBad(e.target.closest && e.target.closest('.bd-f')); });
     form.addEventListener('change', function (e) { clearBad(e.target.closest && e.target.closest('.bd-f')); });
   }
 
@@ -219,9 +255,19 @@
     need(document.querySelector('#bd-side .bd-chip.on'), 'bd-side', 'Please pick who is inviting.');
     need(val('bd-bride'), 'bd-bride', 'Please enter the bride\'s name.');
     need(val('bd-groom'), 'bd-groom', 'Please enter the groom\'s name.');
-    need(form.date.value, 'date', 'Please pick the event date.');
-    need(val('bd-time'), 'bd-time', 'Please enter the time.');
-    need(val('bd-venue'), 'bd-venue', 'Please enter the venue.');
+    var inv = (document.querySelector('#bd-for .bd-chip.on') || {dataset: {}}).dataset.v || '';
+    need(inv, 'bd-for', 'Please pick what the invitation is for.');
+    if (inv) {
+      var la = inv === 'Both' ? 'wedding ' : '';
+      need(form.date.value, 'date', 'Please pick the ' + la + 'date.');
+      need(val('bd-a-time'), 'bd-a-time', 'Please enter the ' + la + 'time.');
+      need(val('bd-a-venue'), 'bd-a-venue', 'Please enter the ' + la + 'venue.');
+      if (inv === 'Both') {
+        need(val('bd-b-date'), 'bd-b-date', 'Please pick the reception date.');
+        need(val('bd-b-time'), 'bd-b-time', 'Please enter the reception time.');
+        need(val('bd-b-venue'), 'bd-b-venue', 'Please enter the reception venue.');
+      }
+    }
     need(String(form.name.value || '').trim(), 'name', 'Please enter your name.');
     need(/^[6-9]\d{9}$/.test(phone), 'whatsapp', 'Please enter a 10-digit WhatsApp number.');
     need(/^\d{6}$/.test(String(form.pincode.value || '').trim()), 'pincode', 'Please enter a 6-digit pincode.');
@@ -252,11 +298,18 @@
       'Event': val('bd-event'), 'Invite from': side,
       'Bride': val('bd-bride'), "Bride's parents": val('bd-bride-parents'),
       'Groom': val('bd-groom'), "Groom's parents": val('bd-groom-parents'),
-      'Date': (function (v) { var p = String(v || '').split('-'); var mo = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; return p.length === 3 ? (+p[2]) + ' ' + mo[+p[1] - 1] + ' ' + p[0] : v; })(form.date.value), 'Time': val('bd-time'), 'Venue': val('bd-venue'),
-      'Regards': Array.prototype.map.call(document.querySelectorAll('#bd-regards-list input'), function (i) { return i.value.trim(); }).filter(Boolean).join(', '), 'Location': val('bd-location'),
+      'Invitation for': inv
+    };
+    var nice = function (v) { var p = String(v || '').split('-'); var mo = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; return p.length === 3 ? (+p[2]) + ' ' + mo[+p[1] - 1] + ' ' + p[0] : v; };
+    var pa = inv === 'Both' ? 'Wedding ' : '';
+    d[pa + (pa ? 'date' : 'Date')] = nice(form.date.value); d[pa + (pa ? 'time' : 'Time')] = val('bd-a-time');
+    d[pa + (pa ? 'venue' : 'Venue')] = val('bd-a-venue'); d[pa + (pa ? 'location' : 'Location')] = val('bd-a-location');
+    if (inv === 'Both') { d['Reception date'] = nice(val('bd-b-date')); d['Reception time'] = val('bd-b-time'); d['Reception venue'] = val('bd-b-venue'); d['Reception location'] = val('bd-b-location'); }
+    Object.assign(d, {
+      'Regards': Array.prototype.map.call(document.querySelectorAll('#bd-regards-list input'), function (i) { return i.value.trim(); }).filter(Boolean).join(', '),
       'Caricature': document.getElementById('bd-cari').checked ? 'Yes' + (cariUrls.length ? ' (' + cariUrls.length + ' photos)' : ' (photos to follow)') : 'No',
       'Notes': val('bd-notes')
-    };
+    });
     var payload = {
       orderId: orderId,
       productId: document.getElementById('booking-product-id').value,
@@ -285,9 +338,7 @@
 
     // Hand the details to the order page (same site), so they show there and reach the Hub.
     try {
-      var hubVals = {"Event": d['Event'], "Invite from": d['Invite from'], "Bride": d['Bride'], "Bride's parents": d["Bride's parents"], "Groom": d['Groom'], "Groom's parents": d["Groom's parents"],
-        "Date": d['Date'], "Time": d['Time'], "Venue": d['Venue'], "Regards": d['Regards'], "Location": d['Location'], "Caricature": d['Caricature'], "Notes": d['Notes'],
-        "Files": cariUrls.concat(contentUrls).join('\n')};
+      var hubVals = Object.assign({}, d, {"Files": cariUrls.concat(contentUrls).join('\n')});
       localStorage.setItem('meraki-content-' + orderId, JSON.stringify(hubVals));
       localStorage.setItem('meraki-booked-' + orderId, new Date().toISOString());
       localStorage.setItem('meraki-welcome-' + orderId, String(form.whatsapp.value || ''));
