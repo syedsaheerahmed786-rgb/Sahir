@@ -3,6 +3,7 @@
 // The live page is not changed. Bookings made here are NOT sent to the sheet or the Hub.
 $html = file_get_contents(__DIR__ . '/../meraki-cards/index.html');
 $html = str_replace(["fetch('products.json'", "fetch('popular.php'"], ["fetch('/meraki-cards-test/products.php'", "fetch('/meraki-cards/popular.php'"], $html);
+$html = str_replace(['Trusted by <strong class="text-[#1a0510]">2,900+</strong> couples', 'Trusted by 2,900+ couples.'], ['<strong class="text-[#1a0510]">7,500+</strong> orders delivered', '7,500+ orders delivered.'], $html);
 $head = '<meta name="robots" content="noindex, nofollow">';
 $p = stripos($html, '<head>');
 if ($p !== false) $html = substr_replace($html, "<head>\n" . $head, $p, 6);

@@ -232,7 +232,7 @@
     if (grid) grid.classList.add('td-hide'); if (proof) proof.classList.add('td-hide');
     var inc = el('<div class="td-inc"><h5>Included in the price</h5><ul class="td-list">' +
       '<li>Front &amp; inside design</li><li>Free draft before printing</li><li>Printing &amp; making</li><li>Free home delivery</li></ul>' +
-      '<p class="td-foot">No payment to book · No extra charges · Trusted by 2,900+ couples</p></div>');
+      '<p class="td-foot">No payment to book · No extra charges · 7,500+ orders delivered</p></div>');
     pb.insertBefore(inc, pb.firstChild);
     var steps = pb.querySelector('.pb-steps');
     if (steps) steps.innerHTML = '<h5>How it works</h5>' +
