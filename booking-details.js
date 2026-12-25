@@ -56,6 +56,9 @@
     var form = document.getElementById('booking-form');
     if (!form || form.dataset.bd) return;
     form.dataset.bd = '1';
+    Array.prototype.forEach.call(document.querySelectorAll('div,p,span'), function (n) {
+      if (n.children.length === 0 && /^Share your details on WhatsApp\. We make a private group/.test(n.textContent.trim())) n.textContent = 'Fill your card details in the booking form. We prepare your first draft within 24 hours.';
+    });
     var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
     // Existing pieces we keep and move
@@ -182,7 +185,11 @@
     });
   }
 
-  function clearBad(w) { if (w) w.classList.remove('bd-bad'); }
+  function clearBad(w) {
+    if (!w) return; w.classList.remove('bd-bad');
+    var m = document.getElementById('booking-message'), left = document.querySelectorAll('.bd-bad').length;
+    if (m && /missing, marked in red/.test(m.textContent)) m.textContent = left ? (left === 1 ? 'One detail is missing, marked in red.' : left + ' details are missing, marked in red.') : '';
+  }
   function setBad(key, msg) { var w = document.querySelector('[data-f="' + key + '"]'); if (!w) return null; w.classList.add('bd-bad'); w.querySelector('.bd-msg').textContent = msg; return w; }
   function val(id) { var n = document.getElementById(id); return n ? n.value.trim() : ''; }
 
@@ -240,7 +247,7 @@
       'Event': val('bd-event'), 'Invite from': side,
       'Bride': val('bd-bride'), "Bride's parents": val('bd-bride-parents'),
       'Groom': val('bd-groom'), "Groom's parents": val('bd-groom-parents'),
-      'Date': form.date.value, 'Time': val('bd-time'), 'Venue': val('bd-venue'),
+      'Date': (function (v) { var p = String(v || '').split('-'); var mo = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; return p.length === 3 ? (+p[2]) + ' ' + mo[+p[1] - 1] + ' ' + p[0] : v; })(form.date.value), 'Time': val('bd-time'), 'Venue': val('bd-venue'),
       'Regards': Array.prototype.map.call(document.querySelectorAll('#bd-regards-list input'), function (i) { return i.value.trim(); }).filter(Boolean).join(', '), 'Location': val('bd-location'),
       'Caricature': document.getElementById('bd-cari').checked ? 'Yes' + (cariUrls.length ? ' (' + cariUrls.length + ' photos)' : ' (photos to follow)') : 'No',
       'Notes': val('bd-notes')
