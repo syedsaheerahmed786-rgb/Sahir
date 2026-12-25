@@ -443,8 +443,8 @@
     var form = document.getElementById('booking-form');
     if (!form || !form.dataset.bd || document.getElementById('bd-guide')) return;
     if (sessionStorage.getItem('bd-guide-off')) return;
-    var gcss = '#bd-guide{position:fixed;right:8px;top:120px;z-index:9999;display:none;align-items:flex-start;gap:6px;flex-direction:row-reverse;transition:top .7s cubic-bezier(.34,1.4,.64,1),opacity .3s;pointer-events:none}' +
-      '#bd-guide .m{width:54px;height:48px;flex:none;pointer-events:auto;cursor:pointer;animation:bdBob 2.4s ease-in-out infinite;filter:drop-shadow(0 4px 6px rgba(80,10,30,.25))}' +
+    var gcss = '#bd-guide{position:fixed;right:14px;top:120px;z-index:9999;display:none;align-items:flex-start;gap:6px;flex-direction:row-reverse;transition:top .7s cubic-bezier(.34,1.4,.64,1),opacity .3s;pointer-events:none}' +
+      '#bd-guide .m{width:60px;height:53px;flex:none;pointer-events:auto;cursor:pointer;animation:bdBob 2.4s ease-in-out infinite;filter:drop-shadow(0 4px 6px rgba(80,10,30,.25))}' +
       '#bd-guide .w1{transform-origin:14px 26px;animation:bdFlapL .35s ease-in-out infinite alternate}' +
       '#bd-guide .w2{transform-origin:50px 26px;animation:bdFlapR .35s ease-in-out infinite alternate}' +
       '#bd-guide .b{max-width:210px;background:#1a0510;color:#fff;font:600 12.5px/1.35 system-ui,sans-serif;padding:9px 26px 9px 11px;border-radius:14px 4px 14px 14px;margin-top:6px;opacity:0;transform:translateX(8px) scale(.96);transition:opacity .25s,transform .25s;pointer-events:none;position:relative;box-shadow:0 6px 16px rgba(26,5,16,.25)}' +
@@ -483,6 +483,12 @@
       clearTimeout(hideT); hideT = setTimeout(function () { bubble.classList.remove('on'); }, ms || 5500);
     }
     function shown(n) { if (!n) return false; var r = n.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight; }
+    // Only when the form itself is in front (not while the cover or inside picker is open)
+    function onTop() {
+      var mv = document.getElementById('booking-main-view') || form, r = form.getBoundingClientRect();
+      var y = Math.min(Math.max(r.top + 40, 90), innerHeight - 140), hit = document.elementFromPoint(innerWidth / 2, y);
+      return !!hit && mv.contains(hit);
+    }
     function flyTo(n) {
       if (!n) return;
       var r = n.getBoundingClientRect();
@@ -508,7 +514,7 @@
         return;
       }
       done = false;
-      if (!shown(form)) { g.style.display = 'none'; seen = {}; current = null; return; }
+      if (!shown(form) || !onTop()) { g.style.display = 'none'; if (!shown(form)) { seen = {}; current = null; } return; }
       if (g.style.display !== 'flex') { g.style.display = 'flex'; pick(0, true); return; }
       if (current !== null) flyTo(groups[current]);
     }
