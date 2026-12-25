@@ -10,6 +10,7 @@
   var WA = '916003659475';
 
   var css = [
+    '.bd-as{display:flex;align-items:center;gap:6px;margin-top:6px}.bd-as span{font-size:11px;font-weight:700;color:#8b1538;flex:none}.bd-as input{flex:1;min-width:0;border:1px dashed #e7c3cf;background:#fff8fa;border-radius:10px;padding:7px 10px;font-size:14px;color:#1a0510}.bd-as input::placeholder{color:#c9a3b0;font-size:12px}.bd-as.busy input{background:linear-gradient(90deg,#fff8fa,#fde7ee,#fff8fa);background-size:200% 100%;animation:bdAs 1s linear infinite}@keyframes bdAs{to{background-position:-200% 0}}.bd-as-note{font-size:11px;color:#9a7f88;margin:4px 0 0}',
     '.bd-group{border:1px solid #f0e6e9;border-radius:16px;padding:14px 14px 12px;background:#fffdfd;animation:bdIn .35s ease both}',
     '.bd-h{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#b31237;margin:0 0 10px;display:flex;align-items:center;gap:6px}',
     '.bd-h span{display:inline-flex;width:18px;height:18px;border-radius:999px;background:#b31237;color:#fff;font-size:10px;align-items:center;justify-content:center;letter-spacing:0}',
@@ -138,6 +139,7 @@
 
     var anchor = qtyGrid.nextSibling;
     [g1, g3, g6, g7, g4, g5].forEach(function (g) { form.insertBefore(g, anchor); });
+    assameseNames(g1);
     var qIn = document.getElementById('booking-quantity');
     var qBox = el('<div class="bd-qty">' + [100, 150, 200, 300, 500].map(function (n) { return '<button type="button" class="bd-chip" data-q="' + n + '">' + n + '</button>'; }).join('') + '</div>');
     qtyGrid.parentNode.insertBefore(qBox, qtyGrid.nextSibling);
@@ -280,6 +282,47 @@
     });
   }
 
+  // Assamese spelling of the names, made from what the customer types in English (rough draft, editable)
+  function assameseNames(g1) {
+    var ids = ['bd-bride', 'bd-groom', 'bd-bride-parents', 'bd-groom-parents'], last = {}, t = 0;
+    var url = TEST ? '/meraki-cards-test/assamese.php' : '/meraki-cards/assamese.php';
+    ids.forEach(function (id) {
+      var w = g1.querySelector('[data-f="' + id + '"]'); if (!w) return;
+      var row = el('<div class="bd-as"><span>অসমীয়া</span><input type="text" data-for="' + id + '" placeholder="Assamese appears after you type" autocomplete="off"></div>');
+      var msg = w.querySelector('.bd-msg'); w.insertBefore(row, msg);
+      row.querySelector('input').addEventListener('input', function () { this.dataset.edited = this.value ? '1' : ''; });
+      var en = document.getElementById(id);
+      en.addEventListener('blur', function () { clearTimeout(t); t = setTimeout(run, 250); });
+      en.addEventListener('input', function () { clearTimeout(t); t = setTimeout(run, 1400); });
+    });
+    var note = el('<p class="bd-as-note bd-full">The Assamese spelling is filled in for you. Check it and correct it if needed.</p>');
+    var grid = g1.querySelector('.bd-grid'); if (grid) grid.appendChild(note);
+    function run() {
+      var send = {};
+      ids.forEach(function (id) {
+        var v = (document.getElementById(id) || {}).value || ''; v = v.trim();
+        var box = document.querySelector('.bd-as input[data-for="' + id + '"]');
+        if (!box || box.dataset.edited) return;
+        if (!v) { box.value = ''; last[id] = ''; return; }
+        if (last[id] !== v) send[id.replace('bd-', '')] = v;
+      });
+      var keys = Object.keys(send); if (!keys.length) return;
+      keys.forEach(function (k) { var b = document.querySelector('.bd-as input[data-for="bd-' + k + '"]'); if (b) b.parentNode.classList.add('busy'); });
+      fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({names: send})})
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          keys.forEach(function (k) {
+            var b = document.querySelector('.bd-as input[data-for="bd-' + k + '"]'); if (!b) return;
+            b.parentNode.classList.remove('busy');
+            var a = j && j.ok && j.names ? j.names[k] : '';
+            if (a && !b.dataset.edited) { b.value = a; last['bd-' + k] = send[k]; }
+            else if (!b.value) b.placeholder = 'Type the Assamese here, or leave it to us';
+          });
+        })
+        .catch(function () { keys.forEach(function (k) { var b = document.querySelector('.bd-as input[data-for="bd-' + k + '"]'); if (b) { b.parentNode.classList.remove('busy'); if (!b.value) b.placeholder = 'Type the Assamese here, or leave it to us'; } }); });
+    }
+  }
+
   function clearBad(w) {
     if (!w) return; w.classList.remove('bd-bad');
     var m = document.getElementById('booking-message'), left = document.querySelectorAll('.bd-bad').length;
@@ -354,6 +397,9 @@
       'Groom': val('bd-groom'), "Groom's parents": val('bd-groom-parents'),
       'Invitation for': inv
     };
+    [['bd-bride', 'Bride (Assamese)'], ['bd-groom', 'Groom (Assamese)'], ['bd-bride-parents', "Bride's parents (Assamese)"], ['bd-groom-parents', "Groom's parents (Assamese)"]].forEach(function (p) {
+      var a = document.querySelector('.bd-as input[data-for="' + p[0] + '"]'); if (a && a.value.trim() && val(p[0])) d[p[1]] = a.value.trim();
+    });
     var nice = function (v) { var p = String(v || '').split('-'); var mo = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; return p.length === 3 ? (+p[2]) + ' ' + mo[+p[1] - 1] + ' ' + p[0] : v; };
     var pa = inv === 'Both' ? 'Wedding ' : '';
     d[pa + (pa ? 'date' : 'Date')] = nice(form.date.value); d[pa + (pa ? 'time' : 'Time')] = val('bd-a-time');
