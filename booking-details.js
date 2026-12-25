@@ -79,7 +79,7 @@
     // The old "share details later in the WhatsApp group" note is replaced by the form itself
     Array.prototype.forEach.call(form.querySelectorAll('.bg-green-50'), function (n) { if (/written content/i.test(n.textContent)) n.style.display = 'none'; });
 
-    var g1 = el('<div class="bd-group"><p class="bd-h"><span>1</span> Event &amp; names</p><div class="bd-grid">' +
+    var g1 = el('<div class="bd-group"><div class="bd-grid">' +
       field('bd-event', 'Event', {ph: 'e.g. Wedding', list: 'bd-events', req: true}) +
       '<datalist id="bd-events"><option>Wedding</option><option>Wedding &amp; Reception</option><option>Reception</option><option>Engagement</option><option>Juroon</option><option>Biya</option></datalist>' +
       '<div class="bd-f bd-full" data-f="bd-side"><span class="form-label">Who is inviting?<span class="bd-req">*</span></span><div class="bd-chips" id="bd-side">' +
@@ -90,8 +90,8 @@
       field('bd-bride-parents', 'Bride\'s parents', {ph: 'e.g. Mr. & Mrs. Anil Das', optional: true}) +
       field('bd-groom-parents', 'Groom\'s parents', {ph: 'e.g. Mr. & Mrs. Rakesh Bora', optional: true}) +
       '</div></div>');
-    var g3 = el('<div class="bd-group"><p class="bd-h"><span>2</span> When &amp; where</p><div class="bd-grid" id="bd-when"></div></div>');
-    var g5 = el('<div class="bd-group"><p class="bd-h"><span>3</span> Your contact</p><div class="bd-grid" id="bd-contact"></div></div>');
+    var g3 = el('<div class="bd-group"><p class="bd-h"><span>1</span> When &amp; where</p><div class="bd-grid" id="bd-when"></div></div>');
+    var g5 = el('<div class="bd-group"><p class="bd-h"><span>2</span> Your contact</p><div class="bd-grid" id="bd-contact"></div></div>');
     var g4 = el('<details class="bd-more"><summary><span>Add more details <span class="bd-opt">(optional)</span><small>Regards, location QR, caricature photos, notes, written content file</small></span><i>+</i></summary><div class="bd-grid">' +
       '<div class="bd-full"><span class="form-label">Regards / compliments from</span>' +
       '<div id="bd-regards-list" class="bd-members"></div>' +
