@@ -9,7 +9,7 @@
   var HUB = TEST ? '/meraki-hub-test/' : '/meraki-hub/';
   var BASE = TEST ? '/meraki-cards-test/' : '/meraki-cards/';
   var UPLOAD = BASE + 'booking-files.php';
-  var ORDER_PAGE = TEST; // the customer order page exists only in the Hub test copy for now
+  var ORDER_PAGE = true; // the customer order page in the Hub (live from 25 Dec 2026)
   var WA = '916003659475';
 
   var css = [
@@ -313,9 +313,10 @@
         var id = 'wc-' + orderId.replace(/[^A-Z0-9-]/gi, '') + '-' + Date.now();
         var url = 'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(cfg.projectId) +
           '/databases/(default)/documents/artifacts/meraki-cards-insider/public/data/content?documentId=' + encodeURIComponent(id);
-        await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + auth.idToken},
+        var saved = await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + auth.idToken},
           body: JSON.stringify({fields: {orderId: {stringValue: orderId.toUpperCase().slice(0, 40)}, kind: {stringValue: 'card'},
             fields: {mapValue: {fields: map}}, text: {stringValue: ''}, createdAt: {stringValue: new Date().toISOString()}}})});
+        if (saved.ok) { try { localStorage.setItem('meraki-content-' + orderId + '-saved', '1'); } catch (e) {} } // the order page won't save it again
       } catch (e) { /* the server copy and the sheet row still have the booking */ }
     })();
   }
