@@ -418,8 +418,9 @@
     if (h3 && h3.nextElementSibling && h3.nextElementSibling.tagName === 'P') h3.nextElementSibling.style.display = 'none';
     Array.prototype.forEach.call(succ.querySelectorAll('h4'), function (h) { if (/what happens next/i.test(h.textContent)) h.parentNode.style.display = 'none'; });
     if (wa) {
-      wa.innerHTML = '<i data-lucide="message-circle" class="w-5 h-5"></i> Send details on WhatsApp';
-      var waNote = wa.nextElementSibling; if (waNote && waNote.tagName === 'P') waNote.textContent = 'All your details are typed in. Just press send.';
+      // The details already reach the team with the booking, so no WhatsApp step here
+      wa.style.display = 'none';
+      var waNote = wa.nextElementSibling; if (waNote && waNote.tagName === 'P') waNote.style.display = 'none';
     }
     var extra = succ.querySelector('#bd-success-extra');
     if (!extra) { extra = document.createElement('div'); extra.id = 'bd-success-extra'; extra.style.cssText = 'width:100%;display:flex;flex-direction:column;gap:8px;margin-bottom:12px'; }
