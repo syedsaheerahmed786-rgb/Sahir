@@ -153,6 +153,12 @@
     [g1, g3, g6, g7, g4, g5].forEach(function (g) { form.insertBefore(g, anchor); });
     assameseNames(g1);
     wholeCards();
+    // Catalogue style filters and sort are not used: hide the whole row
+    (function hideFilters() {
+      var g = document.querySelector('[aria-label="Filter designs by style"]');
+      if (!g) return setTimeout(hideFilters, 500);
+      var row = g.parentElement; if (row) row.style.display = 'none';
+    })();
     // The inside picker's "decide later on WhatsApp" button is not used (inside design stays "Decide later" until they pick)
     Array.prototype.forEach.call(document.querySelectorAll('button'), function (b) { if (/decide later on whatsapp/i.test(b.textContent)) b.style.display = 'none'; });
     var qIn = document.getElementById('booking-quantity');
