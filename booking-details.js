@@ -1,12 +1,15 @@
-/* The Meraki Event: complete booking panel (TEST COPY).
+/* The Meraki Event: complete booking panel (live on /meraki-cards/, test copy on /meraki-cards-test/).
    Adds every detail needed for the first draft to the card booking form: event, whose side,
    names and parents, date, time, venue, regards, location link for the QR, caricature photos,
-   written content as a file, special notes. In this test copy nothing is sent to the sheet. */
+   written content as a file, special notes. Live: the booking goes to the sheet as before, and the full
+   details are saved for the team (Hub database + a server copy). In the test copy nothing is sent. */
 (function () {
   'use strict';
   var TEST = location.pathname.indexOf('-test') !== -1;
   var HUB = TEST ? '/meraki-hub-test/' : '/meraki-hub/';
-  var UPLOAD = '/meraki-cards-test/booking-files.php';
+  var BASE = TEST ? '/meraki-cards-test/' : '/meraki-cards/';
+  var UPLOAD = BASE + 'booking-files.php';
+  var ORDER_PAGE = TEST; // the customer order page exists only in the Hub test copy for now
   var WA = '916003659475';
 
   var css = [
@@ -193,7 +196,7 @@
     var bd = g3.querySelector('#bd-b-date'); if (bd) bd.min = new Date().toISOString().slice(0, 10);
     // Default: one date, time, venue and location shown straight away, set to Wedding
     (function () { var w = g3.querySelector('#bd-for .bd-chip[data-v="Wedding"]'); if (w) { window.__bdSync = 1; w.click(); window.__bdSync = 0; } })();
-    fetch('/meraki-cards-test/products.php').then(function (r) { return r.json(); }).then(function (j) {
+    fetch(TEST ? '/meraki-cards-test/products.php' : '/meraki-cards/products.json').then(function (r) { return r.json(); }).then(function (j) {
       var arr = Array.isArray(j) ? j : (j.products || []);
       var p = arr.filter(function (x) { return /caricature/i.test(x.title || ''); })[0]; if (!p) return;
       var src = p.image || (p.images && p.images[0]) || ''; if (typeof src === 'object') src = src.url || '';
@@ -276,11 +279,46 @@
     var steps = pb.querySelector('.pb-steps');
     if (steps) steps.innerHTML = '<h5>How it works</h5>' +
       '<div class="pb-step"><span class="pb-n">1</span><span><b>Book free.</b> Fill your card details. No payment now.</span></div>' +
-      '<div class="pb-step"><span class="pb-n">2</span><span><b>Get your first draft</b> within 24 hours, on your order page and WhatsApp.</span></div>' +
+      '<div class="pb-step"><span class="pb-n">2</span><span><b>Get your first draft</b> within 24 hours, ' + (ORDER_PAGE ? 'on your order page and WhatsApp' : 'on WhatsApp') + '.</span></div>' +
       '<div class="pb-step"><span class="pb-n">3</span><span><b>Approve it.</b> We print, make and deliver within 7 days.</span></div>';
     return true;
   }
   var tdTimer = setInterval(function () { if (tidyDetails()) clearInterval(tdTimer); }, 500);
+
+  // Live only: keep every detail for the team. 1) a copy on our server, 2) the Hub database (Customer details tab).
+  // Neither step can stop the booking; the sheet row is sent first, as before.
+  function saveForTeam(orderId, payload, d, cariUrls, contentUrls) {
+    var fields = {};
+    Object.keys(d).forEach(function (k) { if (d[k]) fields[String(k).slice(0, 40)] = String(d[k]).slice(0, 600); });
+    var files = cariUrls.concat(contentUrls).join('\n');
+    if (files) fields['Files'] = files.slice(0, 600);
+    try {
+      fetch(BASE + 'booking-save.php', {method: 'POST', headers: {'Content-Type': 'application/json'}, keepalive: true,
+        body: JSON.stringify({orderId: orderId, booking: payload, details: fields})}).catch(function () {});
+    } catch (e) {}
+    (async function () {
+      try {
+        var cfg = null;
+        try { cfg = JSON.parse(localStorage.getItem('meraki-hub-fb') || 'null'); } catch (e) {}
+        if (!cfg || !cfg.apiKey || !cfg.projectId) {
+          var html = await fetch('/meraki-insiders/', {cache: 'no-store'}).then(function (r) { return r.text(); });
+          var m = html.match(/firebaseConfig\s*=\s*\{([\s\S]*?)\}/); if (!m) return;
+          cfg = {}; m[1].replace(/(\w+)\s*:\s*["'`]([^"'`]*)["'`]/g, function (_, k, v) { cfg[k] = v; });
+          if (!cfg.apiKey || !cfg.projectId) return;
+        }
+        var auth = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + encodeURIComponent(cfg.apiKey),
+          {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({returnSecureToken: true})}).then(function (r) { return r.json(); });
+        if (!auth || !auth.idToken) return;
+        var map = {}; Object.keys(fields).forEach(function (k) { map[k] = {stringValue: fields[k]}; });
+        var id = 'wc-' + orderId.replace(/[^A-Z0-9-]/gi, '') + '-' + Date.now();
+        var url = 'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(cfg.projectId) +
+          '/databases/(default)/documents/artifacts/meraki-cards-insider/public/data/content?documentId=' + encodeURIComponent(id);
+        await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + auth.idToken},
+          body: JSON.stringify({fields: {orderId: {stringValue: orderId.toUpperCase().slice(0, 40)}, kind: {stringValue: 'card'},
+            fields: {mapValue: {fields: map}}, text: {stringValue: ''}, createdAt: {stringValue: new Date().toISOString()}}})});
+      } catch (e) { /* the server copy and the sheet row still have the booking */ }
+    })();
+  }
 
   function addFiles(kind, list) {
     Array.prototype.forEach.call(list, function (f) {
@@ -547,6 +585,7 @@
         await fetch('https://script.google.com/macros/s/AKfycbwYp3gwlPWyjsPm8VL_e0xivDtnYD6pykeS7lObQG4BPsC-qbir1L1Yr1d9Y_6QM_5JSw/exec',
           {method: 'POST', mode: 'no-cors', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(Object.assign({}, payload, {details: lines.join(' | ').replace(/\*/g, ''), caricaturePhotos: cariUrls.join(' '), contentFiles: contentUrls.join(' ')}))});
       } catch (err2) { /* the WhatsApp message below still carries everything */ }
+      saveForTeam(orderId, payload, d, cariUrls, contentUrls);
     } else {
       console.log('[TEST] booking not sent. Payload:', payload);
     }
@@ -598,8 +637,10 @@
     var extra = succ.querySelector('#bd-success-extra');
     if (!extra) { extra = document.createElement('div'); extra.id = 'bd-success-extra'; extra.style.cssText = 'width:100%;display:flex;flex-direction:column;gap:8px;margin-bottom:12px'; }
     if (TEST && h3) { var tb = succ.querySelector('#bd-test-note') || el('<p class="bd-test" id="bd-test-note" style="width:100%;margin-bottom:12px">Test copy: this booking was not sent to the team.</p>'); h3.after(tb); }
-    extra.innerHTML = '<p style="font-size:13px;color:#3d2c33;margin:0">Your first draft will be ready on your order page within 24 hours. We\'ll message you on WhatsApp when it\'s there.</p>' +
-      '<a href="' + HUB + '?order=' + encodeURIComponent(orderId) + '&k=card" style="display:block;background:#1a0510;color:#fff;border-radius:12px;padding:12px;font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;text-decoration:none">Open your order page</a>';
+    extra.innerHTML = ORDER_PAGE
+      ? '<p style="font-size:13px;color:#3d2c33;margin:0">Your first draft will be ready on your order page within 24 hours. We\'ll message you on WhatsApp when it\'s there.</p>' +
+        '<a href="' + HUB + '?order=' + encodeURIComponent(orderId) + '&k=card" style="display:block;background:#1a0510;color:#fff;border-radius:12px;padding:12px;font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;text-decoration:none">Open your order page</a>'
+      : '<p style="font-size:13px;color:#3d2c33;margin:0">We have all your details. Your first draft will come on WhatsApp within 24 hours.</p>';
     var anchorEl = (wa && wa.nextElementSibling && wa.nextElementSibling.tagName === 'P') ? wa.nextElementSibling : wa;
     if (anchorEl) anchorEl.after(extra); else succ.appendChild(extra);
     document.getElementById('booking-main-view').classList.add('hidden');
