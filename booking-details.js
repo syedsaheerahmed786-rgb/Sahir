@@ -15,6 +15,7 @@
     '.bd-h span{display:inline-flex;width:18px;height:18px;border-radius:999px;background:#b31237;color:#fff;font-size:10px;align-items:center;justify-content:center;letter-spacing:0}',
     '.bd-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}.bd-full{grid-column:1/-1}',
     '@media(max-width:420px){.bd-grid{grid-template-columns:1fr}}',
+    '.bd-qrow{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px 12px;align-items:start}.bd-qrow>*{min-width:0}.bd-qrow input{width:100%}.bd-qty{margin:6px 0 4px}',
     '.bd-chips{display:flex;flex-wrap:wrap;gap:6px}.bd-chip{border:1px solid #e7dcdf;background:#fff;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700;color:#5c4d54;cursor:pointer;transition:all .15s}',
     '.bd-chip.on{background:#1a0510;border-color:#1a0510;color:#fff}',
     '.bd-opt{font-weight:500;color:#a0959a;text-transform:none;letter-spacing:0}',
@@ -113,6 +114,10 @@
     if (dateNote) whenGrid.appendChild(Object.assign(dateNote, {}));
     if (dateNote) dateNote.classList.add('bd-full');
     qtyGrid.classList.remove('grid-cols-2');
+    // Quantity and event share one row
+    qtyGrid.classList.add('bd-qrow');
+    var evBox = g1.querySelector('[data-f="bd-event"]'), evList = g1.querySelector('#bd-events');
+    qtyGrid.appendChild(evBox); qtyGrid.appendChild(evList);
     var contact = g5.querySelector('#bd-contact');
     contact.appendChild(nameBox); contact.appendChild(waBox); pinBox.classList.add('bd-full'); contact.appendChild(pinBox);
 
@@ -120,7 +125,7 @@
     [g1, g3, g5, g4].forEach(function (g) { form.insertBefore(g, anchor); });
     var qIn = document.getElementById('booking-quantity');
     var qBox = el('<div class="bd-qty">' + [100, 150, 200, 300, 500].map(function (n) { return '<button type="button" class="bd-chip" data-q="' + n + '">' + n + '</button>'; }).join('') + '</div>');
-    qIn.parentNode.appendChild(qBox);
+    qtyGrid.parentNode.insertBefore(qBox, qtyGrid.nextSibling);
     function markQty() { qBox.querySelectorAll('.bd-chip').forEach(function (c) { c.classList.toggle('on', String(c.dataset.q) === String(qIn.value)); }); }
     qBox.addEventListener('click', function (e) { var c = e.target.closest('[data-q]'); if (!c) return; qIn.value = c.dataset.q; if (window.updateTotalCalculator) window.updateTotalCalculator(); markQty(); });
     qIn.addEventListener('input', markQty); markQty();
