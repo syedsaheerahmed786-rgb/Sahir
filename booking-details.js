@@ -312,6 +312,22 @@
     });
     var note = el('<p class="bd-as-note bd-full">The Assamese spelling is filled in for you. Check it and correct it if needed.</p>');
     var grid = g1.querySelector('.bd-grid'); if (grid) grid.appendChild(note);
+    // Family address, optional, below the parents, with + Add address
+    if (grid && !document.getElementById('bd-addr-list')) {
+      var ab = el('<div class="bd-full" style="margin-top:6px"><label class="form-label">Family address <span class="bd-opt">(optional)</span></label><div id="bd-addr-list" class="bd-members"></div><button type="button" id="bd-add-addr" class="bd-add">+ Add address</button></div>');
+      grid.appendChild(ab);
+      var alist = ab.querySelector('#bd-addr-list');
+      var addAddr = function (v) {
+        var n = alist.children.length;
+        var row = el('<div class="bd-member"><input type="text" class="form-input"><button type="button" aria-label="Remove address">×</button></div>');
+        var ip = row.querySelector('input'); ip.value = v || '';
+        ip.placeholder = n === 0 ? "e.g. Bride's home: Ward 5, Jorhat, Assam" : "e.g. Groom's home: Lachit Nagar, Guwahati";
+        row.querySelector('button').addEventListener('click', function () { row.remove(); if (!alist.children.length) addAddr(); });
+        alist.appendChild(row); return ip;
+      };
+      addAddr();
+      ab.querySelector('#bd-add-addr').addEventListener('click', function () { if (alist.children.length < 6) addAddr().focus(); });
+    }
     function run() {
       var send = {};
       ids.forEach(function (id) {
@@ -504,6 +520,7 @@
     d[pa + (pa ? 'venue' : 'Venue')] = val('bd-a-venue'); d[pa + (pa ? 'location' : 'Location')] = val('bd-a-location');
     if (inv === 'Both') { d['Reception date'] = nice(val('bd-b-date')); d['Reception time'] = val('bd-b-time'); d['Reception venue'] = val('bd-b-venue'); d['Reception location'] = val('bd-b-location'); }
     Object.assign(d, {
+      'Family address': Array.prototype.map.call(document.querySelectorAll('#bd-addr-list input'), function (i) { return i.value.trim(); }).filter(Boolean).join(' | '),
       'Regards': Array.prototype.map.call(document.querySelectorAll('#bd-regards-list input'), function (i) { return i.value.trim(); }).filter(Boolean).join(', '),
       'Caricature': document.getElementById('bd-cari').checked ? 'Yes' + (cariUrls.length ? ' (' + cariUrls.length + ' photos)' : ' (photos to follow)') : 'No',
       'Notes': val('bd-notes')
