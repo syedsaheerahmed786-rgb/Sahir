@@ -598,7 +598,98 @@
   };
 
 
+  // ---- Modern hero (replaces the top section) ----
+  function modernHero() {
+    var sec = document.getElementById('home'); if (!sec || sec.dataset.mh) return; sec.dataset.mh = '1';
+    var st = document.createElement('style');
+    st.textContent = [
+      '#home.mh{display:block;text-align:left;padding:28px 18px 26px;min-height:0;overflow:visible}',
+      '#home.mh>*:not(.mh-wrap){display:none!important}',
+      '.mh-wrap{max-width:1160px;margin:0 auto;display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}',
+      '.mh-eyebrow{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid #f0dfe4;color:#8a0e2b;font-size:12px;font-weight:600;padding:7px 14px 7px 8px;border-radius:999px;box-shadow:0 2px 10px rgba(179,18,55,.06)}',
+      '.mh-eyebrow b{background:#b31237;color:#fff;font-size:10px;letter-spacing:.08em;padding:3px 8px;border-radius:999px;text-transform:uppercase}',
+      '.mh-h{font-family:inherit;font-size:clamp(38px,5.6vw,72px);line-height:1.02;letter-spacing:-.025em;color:#1a0510;margin:20px 0 16px;font-weight:600}',
+      '.mh-h i{font-style:italic;font-weight:500;background:linear-gradient(90deg,#b31237,#e0553a 60%,#c77d2b);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:6px}',
+      '.mh-p{font-size:17px;line-height:1.6;color:#5c4d54;max-width:470px;margin:0}',
+      '.mh-cta{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap}',
+      '.mh-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:52px;padding:0 26px;border-radius:14px;font-weight:700;font-size:15px;cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s;text-decoration:none;border:0}',
+      '.mh-btn:active{transform:scale(.97)}',
+      '.mh-pri{background:#b31237;color:#fff;box-shadow:0 10px 24px -8px rgba(179,18,55,.55)}.mh-pri:hover{background:#9a0f2f;transform:translateY(-1px)}',
+      '.mh-sec{background:#fff;color:#1a0510;border:1px solid #e9dde1}.mh-sec:hover{border-color:#b31237;color:#b31237}',
+      '.mh-wa{background:#fff;color:#1a0510;border:1px solid #e9dde1}.mh-wa svg{color:#25d366}',
+      '.mh-stats{display:flex;gap:0;margin-top:34px;border-top:1px solid #f0e4e8;padding-top:22px;max-width:500px}',
+      '.mh-stat{flex:1;padding-right:16px}.mh-stat+.mh-stat{padding-left:16px;border-left:1px solid #f0e4e8}',
+      '.mh-stat strong{display:block;font-size:22px;color:#1a0510;letter-spacing:-.01em}.mh-stat span{font-size:12px;color:#8b7c83;line-height:1.35;display:block;margin-top:2px}',
+      '.mh-stars{color:#e0a43a;letter-spacing:1px;font-size:13px}',
+      '.mh-art{position:relative;height:500px}',
+      '.mh-art .mh-ph{position:absolute;border-radius:22px;overflow:hidden;background:#f6eef1;box-shadow:0 30px 60px -20px rgba(26,5,16,.35),0 0 0 6px #fff;transition:transform .5s cubic-bezier(.2,.8,.2,1)}',
+      '.mh-art .mh-ph img{width:100%;height:100%;object-fit:cover;display:block}',
+      '.mh-p1{width:58%;height:78%;left:21%;top:4%;z-index:3}',
+      '.mh-p2{width:44%;height:58%;left:0;top:30%;transform:rotate(-7deg);z-index:2}',
+      '.mh-p3{width:44%;height:58%;right:0;top:18%;transform:rotate(7deg);z-index:1}',
+      '.mh-art:hover .mh-p2{transform:rotate(-10deg) translateX(-8px)}.mh-art:hover .mh-p3{transform:rotate(10deg) translateX(8px)}',
+      '.mh-chip{position:absolute;z-index:4;background:#fff;border-radius:14px;padding:10px 14px;box-shadow:0 12px 30px -10px rgba(26,5,16,.3);font-size:12.5px;font-weight:600;color:#1a0510;display:flex;align-items:center;gap:8px;animation:mhFloat 4s ease-in-out infinite}',
+      '.mh-chip i{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-style:normal;font-size:14px}',
+      '.mh-c1{left:2%;bottom:6%}.mh-c1 i{background:#fdecef;color:#b31237}',
+      '.mh-c2{right:0;top:2%;animation-delay:1.5s}.mh-c2 i{background:#eaf7ef;color:#1e9e55}',
+      '.mh-chip small{display:block;font-weight:500;color:#8b7c83;font-size:11px}',
+      '@keyframes mhFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}',
+      '.mh-in{animation:mhIn .7s cubic-bezier(.2,.8,.2,1) both}.mh-d1{animation-delay:.08s}.mh-d2{animation-delay:.16s}.mh-d3{animation-delay:.24s}.mh-d4{animation-delay:.32s}',
+      '@keyframes mhIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}',
+      '@media (max-width:860px){.mh-wrap{grid-template-columns:1fr;gap:22px}.mh-art{height:300px;order:-1;margin:0 6px}.mh-h{margin:14px 0 10px}.mh-p{font-size:15px}',
+      '.mh-cta{margin-top:20px}.mh-cta .mh-btn{flex:1;height:50px;padding:0 14px}.mh-wa{display:none}.mh-stats{margin-top:22px;padding-top:16px}.mh-stat strong{font-size:18px}',
+      '.mh-chip{padding:8px 10px;font-size:11.5px}.mh-chip i{width:24px;height:24px}#home.mh{padding:14px 16px 18px}}'
+    ].join('\n');
+    document.head.appendChild(st);
+    var wa = 'https://wa.me/916003659475?text=' + encodeURIComponent("Hi The Meraki! I'm interested in your wedding cards.");
+    var waIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5 2.5 1 3 .8 3.6.7.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></svg>';
+    var wrap = document.createElement('div'); wrap.className = 'mh-wrap';
+    wrap.innerHTML =
+      '<div>' +
+        '<span class="mh-eyebrow mh-in"><b>Free</b> First draft before you pay</span>' +
+        '<h1 class="mh-h mh-in mh-d1 font-serif">The Art of <i>Invitation</i></h1>' +
+        '<p class="mh-p mh-in mh-d2">Assamese and modern wedding cards, designed for your story, printed and delivered free across India in 7 days.</p>' +
+        '<div class="mh-cta mh-in mh-d3">' +
+          '<button type="button" class="mh-btn mh-pri" data-mh="start">Get your free draft</button>' +
+          '<button type="button" class="mh-btn mh-sec" data-mh="browse">Browse designs</button>' +
+          '<a class="mh-btn mh-wa" target="_blank" rel="noopener" href="' + wa + '">' + waIcon + 'WhatsApp</a>' +
+        '</div>' +
+        '<div class="mh-stats mh-in mh-d4">' +
+          '<div class="mh-stat"><strong>7,500+</strong><span><span class="mh-stars">★★★★★</span><br>orders delivered</span></div>' +
+          '<div class="mh-stat"><strong>From ₹25</strong><span>per card, all-inclusive</span></div>' +
+          '<div class="mh-stat"><strong>7 days</strong><span>free delivery, pan-India</span></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="mh-art mh-in mh-d2">' +
+        '<div class="mh-ph mh-p2"><img alt="" loading="eager"></div>' +
+        '<div class="mh-ph mh-p3"><img alt="" loading="eager"></div>' +
+        '<div class="mh-ph mh-p1"><img alt="" loading="eager"></div>' +
+        '<div class="mh-chip mh-c1"><i>✎</i><div>Free first draft<small>Pay only after you approve</small></div></div>' +
+        '<div class="mh-chip mh-c2"><i>✓</i><div>Delivered in 7 days<small>Free, anywhere in India</small></div></div>' +
+      '</div>';
+    sec.classList.add('mh'); sec.appendChild(wrap);
+    wrap.querySelector('[data-mh="start"]').onclick = function () {
+      if (typeof window.startOrder === 'function') window.startOrder();
+      else { var b = document.querySelector('button[onclick*="startOrder"]'); if (b) b.click(); }
+    };
+    wrap.querySelector('[data-mh="browse"]').onclick = function () { var c = document.getElementById('collections'); if (c) c.scrollIntoView({behavior: 'smooth'}); };
+    // Pictures: the catalogue's own photos (fall back to whatever the catalogue shows)
+    var want = ['Classic Assamese with caricatures', 'The Assamese Heritage', 'Royal Ribbon'];
+    var slots = [wrap.querySelector('.mh-p1 img'), wrap.querySelector('.mh-p2 img'), wrap.querySelector('.mh-p3 img')];
+    function fill(srcs) { srcs.slice(0, 3).forEach(function (u, i) { if (u) slots[i].src = u; }); }
+    fetch(TEST ? '/meraki-cards-test/products.php' : 'products.json').then(function (r) { return r.json(); }).then(function (j) {
+      var arr = Array.isArray(j) ? j : (j.products || []);
+      function img(p) { var x = p && (p.image || (p.images && p.images[0])); return typeof x === 'object' && x ? x.url : x; }
+      var picks = want.map(function (t) { return img(arr.filter(function (p) { return p.title === t; })[0]); });
+      arr.forEach(function (p) { if (picks.filter(Boolean).length < 3 && picks.indexOf(img(p)) < 0) picks.push(img(p)); });
+      fill(picks.filter(Boolean));
+    }).catch(function () {
+      fill(Array.prototype.slice.call(document.querySelectorAll('#collections img[alt]')).map(function (i) { return i.src; }));
+    });
+  }
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', modernHero); else modernHero();
   // The form is in the page from the start; build again in case it was re-rendered.
   setTimeout(build, 800);
 })();
