@@ -61,9 +61,7 @@
     var form = document.getElementById('booking-form');
     if (!form || form.dataset.bd) return;
     form.dataset.bd = '1';
-    Array.prototype.forEach.call(document.querySelectorAll('div,p,span'), function (n) {
-      if (n.children.length === 0 && /^Share your details on WhatsApp\. We make a private group/.test(n.textContent.trim())) n.textContent = 'Fill your card details in the booking form. We prepare your first draft within 24 hours.';
-    });
+
     var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
     // Existing pieces we keep and move
@@ -205,6 +203,45 @@
     form.addEventListener('input', function (e) { if (e.target.id === 'bd-event') delete e.target.dataset.auto; clearBad(e.target.closest && e.target.closest('.bd-f')); });
     form.addEventListener('change', function (e) { clearBad(e.target.closest && e.target.closest('.bd-f')); });
   }
+
+  // Design popup: one clear price line, one "included" box and three short steps
+  function tidyDetails() {
+    var d = document.getElementById('modal-main-details'), pb = document.getElementById('pb-wrap');
+    if (!d || !pb || d.dataset.tidy) return !!(d && d.dataset.tidy);
+    d.dataset.tidy = '1';
+    var st = document.createElement('style');
+    st.textContent = '.td-hide{display:none!important}' +
+      '#modal-min-order{background:none!important;border:0!important;padding:0!important;margin-top:4px!important;font-weight:700!important;color:#5c4d54!important;font-size:12px!important}' +
+      '.td-inc{margin-top:14px;border:1px solid #f0e6e9;border-radius:14px;background:#fffdfd;padding:12px 14px}' +
+      '.td-inc h5,.pb-steps h5{margin:0 0 8px!important;font-size:10px!important;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#b31237!important}' +
+      '.td-list{display:grid;grid-template-columns:1fr 1fr;gap:7px 12px;margin:0;padding:0;list-style:none}' +
+      '.td-list li{display:flex;gap:7px;align-items:flex-start;font-size:12.5px;font-weight:700;color:#1a0510;line-height:1.3}' +
+      '.td-list li:before{content:"\\2713";color:#16a34a;font-weight:900;flex:none}' +
+      '.td-foot{margin-top:10px;padding-top:9px;border-top:1px dashed #f0e6e9;font-size:11.5px;color:#5c4d54;font-weight:600}' +
+      '.pb-steps{border-color:#f0e6e9!important;border-radius:14px!important;padding:12px 14px 6px!important}' +
+      '.pb-step{font-size:12.5px!important}';
+    document.head.appendChild(st);
+    // Hide the scattered lines that the new box replaces
+    Array.prototype.forEach.call(d.querySelectorAll('span,p'), function (n) {
+      var t = n.textContent.trim();
+      if (/^Designing \| Printing \| Making \| Free Delivery$/i.test(t) && n.closest('.rounded-full')) n.closest('.rounded-full').classList.add('td-hide');
+      if (/^Delivered within 7 days of approving your draft$/i.test(t) && n.tagName === 'P') n.classList.add('td-hide');
+      if (/^No Extra Charges/i.test(t) && n.tagName === 'P') n.classList.add('td-hide');
+    });
+    var grid = pb.querySelector('.pb-grid'), proof = pb.querySelector('.pb-proof');
+    if (grid) grid.classList.add('td-hide'); if (proof) proof.classList.add('td-hide');
+    var inc = el('<div class="td-inc"><h5>Included in the price</h5><ul class="td-list">' +
+      '<li>Front &amp; inside design</li><li>Free draft before printing</li><li>Printing &amp; making</li><li>Free home delivery</li></ul>' +
+      '<p class="td-foot">No payment to book · No extra charges · Trusted by 2,900+ couples</p></div>');
+    pb.insertBefore(inc, pb.firstChild);
+    var steps = pb.querySelector('.pb-steps');
+    if (steps) steps.innerHTML = '<h5>How it works</h5>' +
+      '<div class="pb-step"><span class="pb-n">1</span><span><b>Book free.</b> Fill your card details. No payment now.</span></div>' +
+      '<div class="pb-step"><span class="pb-n">2</span><span><b>Get your first draft</b> within 24 hours, on your order page and WhatsApp.</span></div>' +
+      '<div class="pb-step"><span class="pb-n">3</span><span><b>Approve it.</b> We print, make and deliver within 7 days.</span></div>';
+    return true;
+  }
+  var tdTimer = setInterval(function () { if (tidyDetails()) clearInterval(tdTimer); }, 500);
 
   function addFiles(kind, list) {
     Array.prototype.forEach.call(list, function (f) {
