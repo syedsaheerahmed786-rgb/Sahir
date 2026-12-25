@@ -168,6 +168,8 @@
       });
     });
     var bd = g3.querySelector('#bd-b-date'); if (bd) bd.min = new Date().toISOString().slice(0, 10);
+    // Default: one date, time, venue and location shown straight away, set to Wedding
+    (function () { var w = g3.querySelector('#bd-for .bd-chip[data-v="Wedding"]'); if (w) { window.__bdSync = 1; w.click(); window.__bdSync = 0; } })();
     fetch('/meraki-cards-test/products.php').then(function (r) { return r.json(); }).then(function (j) {
       var arr = Array.isArray(j) ? j : (j.products || []);
       var p = arr.filter(function (x) { return /caricature/i.test(x.title || ''); })[0]; if (!p) return;
