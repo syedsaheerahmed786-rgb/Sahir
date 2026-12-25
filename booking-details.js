@@ -404,7 +404,8 @@
     try {
       var sq = document.getElementById('success-quantity').parentNode, box = sq.parentNode;
       box.querySelectorAll('.bd-sum').forEach(function (x) { x.remove(); });
-      var tot = (document.getElementById('booking-total-value') || {}).textContent || '';
+      var tot = '', mm2 = (form.textContent || '').match(/(\d+)\s*[×x]\s*₹\s*([\d,]+)/);
+      if (mm2) tot = '₹' + (parseInt(mm2[1], 10) * parseInt(mm2[2].replace(/,/g, ''), 10)).toLocaleString('en-IN');
       [['Event date', d['Date'] || d['Wedding date'] || ''], ['Total', tot ? tot + ' (pay after you approve the design)' : '']].forEach(function (r) {
         if (!r[1]) return; var row = sq.cloneNode(true); row.classList.add('bd-sum');
         row.children[0].textContent = r[0] + ':'; row.children[1].removeAttribute('id'); row.children[1].textContent = r[1]; box.appendChild(row);
