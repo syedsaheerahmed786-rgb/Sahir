@@ -102,7 +102,7 @@
     }
     var g3 = el('<div class="bd-group"><p class="bd-h"><span>1</span> When &amp; where</p>' +
       '<div class="bd-f" data-f="bd-for" style="margin-bottom:10px"><span class="form-label">Invitation for<span class="bd-req">*</span></span><div class="bd-chips" id="bd-for">' +
-      ['Wedding', 'Reception only', 'Both'].map(function (s) { return '<button type="button" class="bd-chip" data-v="' + s + '">' + s + '</button>'; }).join('') +
+      ['Wedding', 'Reception only', 'Both', 'Other event'].map(function (s) { return '<button type="button" class="bd-chip" data-v="' + s + '">' + s + '</button>'; }).join('') +
       '</div><p class="bd-msg"></p></div>' +
       '<div id="bd-when-blocks" style="display:none">' + whenBlock('a', 'Wedding', false) + '<div id="bd-b-wrap" style="display:none">' + whenBlock('b', 'Reception', true) + '</div></div></div>');
     var g6 = el('<div class="bd-group"><p class="bd-h"><span>2</span> Caricature</p><div class="bd-cari-row">' +
@@ -144,6 +144,8 @@
     function markQty() { qBox.querySelectorAll('.bd-chip').forEach(function (c) { c.classList.toggle('on', String(c.dataset.q) === String(qIn.value)); }); }
     qBox.addEventListener('click', function (e) { var c = e.target.closest('[data-q]'); if (!c) return; qIn.value = c.dataset.q; if (window.updateTotalCalculator) window.updateTotalCalculator(); markQty(); });
     qIn.addEventListener('input', markQty); markQty();
+    // The "Includes customisation…" list repeats the popup's Included box, so leave it out of the form
+    Array.prototype.forEach.call(form.querySelectorAll('li'), function (li) { if (/Ready to distribute|Includes customisation/i.test(li.textContent)) { var ul = li.closest('ul'); if (ul) ul.style.display = 'none'; } });
     form.insertBefore(el('<p class="bd-intro">Fill these to get your first draft. Takes about 2 minutes, no payment now. Fields with <span class="bd-req">*</span> are needed.</p>'), form.firstChild);
     if (TEST) form.insertBefore(el('<p class="bd-test">Test copy: bookings here are not sent to the team.</p>'), form.firstChild);
 
@@ -158,10 +160,11 @@
         var v = b.dataset.v;
         g3.querySelector('#bd-when-blocks').style.display = '';
         g3.querySelector('[data-blk="a"] .bd-sub').textContent = v === 'Reception only' ? 'Reception' : 'Wedding';
+        if (v === 'Other event') { var evI = document.getElementById('bd-event'); if (evI && evI.dataset.auto) { evI.value = ''; delete evI.dataset.auto; } if (evI) setTimeout(function () { evI.focus(); }, 50); }
         g3.querySelector('[data-blk="a"] .bd-sub').style.display = v === 'Both' ? '' : 'none';
         g3.querySelector('#bd-b-wrap').style.display = v === 'Both' ? '' : 'none';
         var ev = document.getElementById('bd-event');
-        if (ev && (!ev.value || ev.dataset.auto)) { ev.value = v === 'Both' ? 'Wedding & Reception' : v === 'Reception only' ? 'Reception' : 'Wedding'; ev.dataset.auto = '1'; clearBad(ev.closest('.bd-f')); }
+        if (v !== 'Other event' && ev && (!ev.value || ev.dataset.auto)) { ev.value = v === 'Both' ? 'Wedding & Reception' : v === 'Reception only' ? 'Reception' : 'Wedding'; ev.dataset.auto = '1'; clearBad(ev.closest('.bd-f')); }
       });
     });
     var bd = g3.querySelector('#bd-b-date'); if (bd) bd.min = new Date().toISOString().slice(0, 10);
@@ -200,6 +203,17 @@
       d.addEventListener('drop', function (e) { e.preventDefault(); d.style.borderColor = ''; addFiles(kind, e.dataTransfer.files); });
       inp.addEventListener('change', function () { addFiles(kind, inp.files); inp.value = ''; });
     });
+    function syncFromEvent() {
+      var ev = document.getElementById('bd-event'); if (!ev || ev.dataset.auto) return;
+      var t = ev.value.trim().toLowerCase(); if (!t) return;
+      var want = /wedding/.test(t) && /reception/.test(t) ? 'Both' : /^wedding$|^biya$|^bibah|^marriage$/.test(t) ? 'Wedding' : /^reception$/.test(t) ? 'Reception only' : 'Other event';
+      var cur = document.querySelector('#bd-for .bd-chip.on');
+      if (cur && cur.dataset.v === want) return;
+      var b = document.querySelector('#bd-for .bd-chip[data-v="' + want + '"]'); if (!b) return;
+      var keep = ev.value; b.click(); ev.value = keep; delete ev.dataset.auto;
+    }
+    document.getElementById('bd-event').addEventListener('change', syncFromEvent);
+    document.getElementById('bd-event').addEventListener('blur', syncFromEvent);
     form.addEventListener('input', function (e) { if (e.target.id === 'bd-event') delete e.target.dataset.auto; clearBad(e.target.closest && e.target.closest('.bd-f')); });
     form.addEventListener('change', function (e) { clearBad(e.target.closest && e.target.closest('.bd-f')); });
   }
@@ -289,7 +303,7 @@
     var bad = [];
     function need(ok, key, msg) { if (!ok) { var w = setBad(key, msg); if (w) bad.push(w); } }
     var phone = String(form.whatsapp.value || '').replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '');
-    need(val('bd-event'), 'bd-event', 'Please enter the event, e.g. Wedding.');
+    need(val('bd-event'), 'bd-event', 'Please enter the event, e.g. Engagement.');
     need(document.querySelector('#bd-side .bd-chip.on'), 'bd-side', 'Please pick who is inviting.');
     need(val('bd-bride'), 'bd-bride', 'Please enter the bride\'s name.');
     need(val('bd-groom'), 'bd-groom', 'Please enter the groom\'s name.');
@@ -358,6 +372,7 @@
       insideCardUrl: document.getElementById('booking-inside-design-url').value,
       details: d, caricaturePhotos: cariUrls, contentFiles: contentUrls
     };
+    if (inv !== 'Other event') delete d['Invitation for'];
     var lines = Object.keys(d).filter(function (k) { return d[k]; }).map(function (k) { return '*' + k + ':* ' + d[k]; });
     if (d['Location']) { /* keep */ }
     var text = 'Hi The Meraki! I just booked on your website.\n*Order:* ' + orderId + '\n*Design:* ' + payload.productName +
@@ -386,6 +401,15 @@
     document.getElementById('success-order-id').innerText = orderId;
     document.getElementById('success-product-name').innerText = payload.productName;
     document.getElementById('success-quantity').innerText = payload.quantity;
+    try {
+      var sq = document.getElementById('success-quantity').parentNode, box = sq.parentNode;
+      box.querySelectorAll('.bd-sum').forEach(function (x) { x.remove(); });
+      var tot = (document.getElementById('booking-total-value') || {}).textContent || '';
+      [['Event date', d['Date'] || d['Wedding date'] || ''], ['Total', tot ? tot + ' (pay after you approve the design)' : '']].forEach(function (r) {
+        if (!r[1]) return; var row = sq.cloneNode(true); row.classList.add('bd-sum');
+        row.children[0].textContent = r[0] + ':'; row.children[1].removeAttribute('id'); row.children[1].textContent = r[1]; box.appendChild(row);
+      });
+    } catch (e4) {}
     var wa = document.getElementById('success-wa-btn');
     if (wa) wa.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(text);
     var succ = document.getElementById('booking-success-container');
