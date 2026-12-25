@@ -10,6 +10,7 @@
   var WA = '916003659475';
 
   var css = [
+    '.bd-grid>*{min-width:0}',
     '.bd-as{display:flex;align-items:center;gap:6px;margin-top:6px}.bd-as span{font-size:11px;font-weight:700;color:#8b1538;flex:none}.bd-as input{flex:1;min-width:0;border:1px dashed #e7c3cf;background:#fff8fa;border-radius:10px;padding:7px 10px;font-size:14px;color:#1a0510}.bd-as input::placeholder{color:#c9a3b0;font-size:12px}.bd-as.busy input{background:linear-gradient(90deg,#fff8fa,#fde7ee,#fff8fa);background-size:200% 100%;animation:bdAs 1s linear infinite}@keyframes bdAs{to{background-position:-200% 0}}.bd-as-note{font-size:11px;color:#9a7f88;margin:4px 0 0}',
     '.bd-group{border:1px solid #f0e6e9;border-radius:16px;padding:14px 14px 12px;background:#fffdfd;animation:bdIn .35s ease both}',
     '.bd-h{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#b31237;margin:0 0 10px;display:flex;align-items:center;gap:6px}',
@@ -140,6 +141,7 @@
     var anchor = qtyGrid.nextSibling;
     [g1, g3, g6, g7, g4, g5].forEach(function (g) { form.insertBefore(g, anchor); });
     assameseNames(g1);
+    wholeCards();
     // The inside picker's "decide later on WhatsApp" button is not used (inside design stays "Decide later" until they pick)
     Array.prototype.forEach.call(document.querySelectorAll('button'), function (b) { if (/decide later on whatsapp/i.test(b.textContent)) b.style.display = 'none'; });
     var qIn = document.getElementById('booking-quantity');
@@ -324,6 +326,29 @@
         .catch(function () { keys.forEach(function (k) { var b = document.querySelector('.bd-as input[data-for="bd-' + k + '"]'); if (b) { b.parentNode.classList.remove('busy'); if (!b.value) b.placeholder = 'Type the Assamese here, or leave it to us'; } }); });
     }
   }
+
+  // The whole Cover and Inside boxes open their pickers, not only the Change / Choose words
+  function pickerButtons() {
+    return Array.prototype.filter.call(document.querySelectorAll('#booking-main-view button'), function (b) { return /^(change|choose)$/i.test(b.textContent.trim()); });
+  }
+  function cardOf(b, all) {
+    var n = b;
+    for (var i = 0; i < 6 && n.parentElement; i++) {
+      var p = n.parentElement;
+      if (all.length > 1 && all.every(function (x) { return p.contains(x); })) return n;
+      n = p;
+    }
+    return b.parentElement && b.parentElement.parentElement;
+  }
+  function wholeCards() {
+    var all = pickerButtons();
+    all.forEach(function (b) { var c = cardOf(b, all); if (c) c.style.cursor = 'pointer'; });
+  }
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('button, a, input, label')) return;
+    var all = pickerButtons();
+    for (var i = 0; i < all.length; i++) { var c = cardOf(all[i], all); if (c && c.contains(e.target)) { all[i].click(); return; } }
+  });
 
   function clearBad(w) {
     if (!w) return; w.classList.remove('bd-bad');
