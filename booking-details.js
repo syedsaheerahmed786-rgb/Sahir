@@ -557,6 +557,10 @@
       localStorage.setItem('meraki-content-' + orderId, JSON.stringify(hubVals));
       localStorage.setItem('meraki-booked-' + orderId, new Date().toISOString());
       localStorage.setItem('meraki-welcome-' + orderId, String(form.whatsapp.value || ''));
+      // Test copy only: keep the order itself too, so the Hub test copy can show it without touching real data.
+      if (TEST) localStorage.setItem('meraki-testorder-' + orderId, JSON.stringify({customer: payload.customerName, phone: payload.whatsapp,
+        product: payload.productName, qty: payload.quantity, pincode: payload.pincode, date: payload.weddingDate, event: d['Event'] || 'Wedding',
+        cover: payload.coverImageUrl, bookedAt: new Date().toISOString()}));
     } catch (err3) {}
 
     // Success screen (reuses the page's own)
@@ -573,6 +577,13 @@
         row.children[0].textContent = r[0] + ':'; row.children[1].removeAttribute('id'); row.children[1].textContent = r[1]; box.appendChild(row);
       });
     } catch (e4) {}
+    if (TEST) try {
+      var hubA = document.getElementById('bd-hub-test') || document.createElement('a');
+      hubA.id = 'bd-hub-test'; hubA.href = '/meraki-hub-test/preview.html?details&local=' + encodeURIComponent(orderId); hubA.target = '_blank';
+      hubA.textContent = 'Test copy: see this order in the Hub test →';
+      hubA.style.cssText = 'display:block;margin:10px auto 0;font-size:12px;color:#7A1F2B;text-align:center;text-decoration:underline';
+      document.getElementById('booking-success-container').appendChild(hubA);
+    } catch (e5) {}
     var wa = document.getElementById('success-wa-btn');
     if (wa) wa.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(text);
     var succ = document.getElementById('booking-success-container');
