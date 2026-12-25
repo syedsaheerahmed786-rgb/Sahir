@@ -140,6 +140,8 @@
     var anchor = qtyGrid.nextSibling;
     [g1, g3, g6, g7, g4, g5].forEach(function (g) { form.insertBefore(g, anchor); });
     assameseNames(g1);
+    // The inside picker's "decide later on WhatsApp" button is not used (inside design stays "Decide later" until they pick)
+    Array.prototype.forEach.call(document.querySelectorAll('button'), function (b) { if (/decide later on whatsapp/i.test(b.textContent)) b.style.display = 'none'; });
     var qIn = document.getElementById('booking-quantity');
     var qBox = el('<div class="bd-qty">' + [100, 150, 200, 300, 500].map(function (n) { return '<button type="button" class="bd-chip" data-q="' + n + '">' + n + '</button>'; }).join('') + '</div>');
     qtyGrid.parentNode.insertBefore(qBox, qtyGrid.nextSibling);
