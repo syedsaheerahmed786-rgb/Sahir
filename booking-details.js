@@ -620,7 +620,7 @@
       '.mh-stats{display:flex;gap:0;margin-top:34px;border-top:1px solid #f0e4e8;padding-top:22px;max-width:500px}',
       '.mh-stat{flex:1;padding-right:16px}.mh-stat+.mh-stat{padding-left:16px;border-left:1px solid #f0e4e8}',
       '.mh-stat strong{display:block;font-size:22px;color:#1a0510;letter-spacing:-.01em}.mh-stat span{font-size:12px;color:#8b7c83;line-height:1.35;display:block;margin-top:2px}',
-      '.mh-stars{color:#e0a43a;letter-spacing:1px;font-size:13px}',
+      '.mh-stars{color:#e0a43a!important;letter-spacing:1px;font-size:11px;font-style:normal;display:block;margin-top:2px}',
       '.mh-art{position:relative;height:500px}',
       '.mh-art .mh-ph{position:absolute;border-radius:22px;overflow:hidden;background:#f6eef1;box-shadow:0 30px 60px -20px rgba(26,5,16,.35),0 0 0 6px #fff;transition:transform .5s cubic-bezier(.2,.8,.2,1)}',
       '.mh-art .mh-ph img{width:100%;height:100%;object-fit:cover;display:block}',
@@ -655,7 +655,7 @@
           '<a class="mh-btn mh-wa" target="_blank" rel="noopener" href="' + wa + '">' + waIcon + 'WhatsApp</a>' +
         '</div>' +
         '<div class="mh-stats mh-in mh-d4">' +
-          '<div class="mh-stat"><strong>7,500+</strong><span><span class="mh-stars">★★★★★</span><br>orders delivered</span></div>' +
+          '<div class="mh-stat"><strong>7,500+</strong><span>orders delivered <em class="mh-stars">★★★★★</em></span></div>' +
           '<div class="mh-stat"><strong>From ₹25</strong><span>per card, all-inclusive</span></div>' +
           '<div class="mh-stat"><strong>7 days</strong><span>free delivery, pan-India</span></div>' +
         '</div>' +
