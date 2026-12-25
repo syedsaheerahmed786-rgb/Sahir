@@ -29,6 +29,13 @@
     '.bd-members{display:flex;flex-direction:column;gap:6px}.bd-member{display:flex;gap:6px;align-items:center;animation:bdIn .2s ease}',
     '.bd-member input{flex:1;min-width:0}.bd-member button{flex:none;width:34px;height:34px;border:1px solid #eee;border-radius:10px;background:#fff;color:#a0959a;font-size:16px;cursor:pointer}',
     '.bd-add{margin-top:8px;border:1px dashed #d8c3ca;background:#fff;color:#b31237;border-radius:999px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer}',
+    '.bd-req{color:#e11d48;margin-left:2px}.bd-msg{display:none;color:#e11d48;font-size:11px;font-weight:700;margin-top:4px}.bd-bad .bd-msg{display:block}',
+    '.bd-bad .form-input,.bd-bad .bd-chips{border-color:#e11d48!important;box-shadow:0 0 0 3px rgba(225,29,72,.12)!important}.bd-bad .bd-chips{border:1px solid;border-radius:14px;padding:4px}',
+    '.bd-hint{font-size:11px;color:#8a7d83;margin-top:4px}.bd-intro{font-size:12px;color:#5c4d54;text-align:center;margin:0}',
+    '.bd-more{border:1px solid #f0e6e9;border-radius:16px;background:#fffdfd}.bd-more>summary{list-style:none;cursor:pointer;padding:14px;display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:800;color:#1a0510}',
+    '.bd-more>summary::-webkit-details-marker{display:none}.bd-more>summary small{display:block;font-weight:500;color:#8a7d83;font-size:11px;margin-top:2px}.bd-more>summary i{font-style:normal;color:#b31237;font-size:18px;transition:transform .2s}',
+    '.bd-more[open]>summary i{transform:rotate(45deg)}.bd-more .bd-grid{padding:0 14px 14px}',
+    '.bd-qty{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}',
     '@keyframes bdIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}'
   ].join('');
 
@@ -36,11 +43,11 @@
   function esc(s) { return String(s || '').replace(/[&<>"]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
   function field(id, label, opts) {
     opts = opts || {};
-    var lab = '<label class="form-label" for="' + id + '">' + label + (opts.optional ? ' <span class="bd-opt">(optional)</span>' : '') + '</label>';
+    var lab = '<label class="form-label" for="' + id + '">' + label + (opts.optional ? ' <span class="bd-opt">(optional)</span>' : (opts.req ? '<span class="bd-req">*</span>' : '')) + '</label>';
     var input = opts.long
       ? '<textarea id="' + id + '" rows="2" class="form-input" style="resize:vertical" placeholder="' + esc(opts.ph) + '"></textarea>'
       : '<input id="' + id + '" type="' + (opts.type || 'text') + '" class="form-input" placeholder="' + esc(opts.ph) + '"' + (opts.list ? ' list="' + opts.list + '"' : '') + (opts.inputmode ? ' inputmode="' + opts.inputmode + '"' : '') + '>';
-    return '<div class="' + (opts.full ? 'bd-full' : '') + '">' + lab + input + '</div>';
+    return '<div class="bd-f' + (opts.full ? ' bd-full' : '') + '" data-f="' + id + '">' + lab + input + (opts.hint ? '<p class="bd-hint">' + opts.hint + '</p>' : '') + '<p class="bd-msg"></p></div>';
   }
 
   var files = {caricature: [], content: []};
@@ -58,43 +65,48 @@
     var waBox = form.querySelector('input[name="whatsapp"]').closest('div');
     var pinBox = form.querySelector('input[name="pincode"]').closest('div');
     var dateLabel = form.querySelector('input[name="date"]').parentNode.querySelector('label');
-    if (dateLabel) dateLabel.textContent = 'Event date';
-    nameBox.querySelector('label').textContent = 'Your name';
+    if (dateLabel) dateLabel.innerHTML = 'Event date<span class="bd-req">*</span>';
+    nameBox.querySelector('label').innerHTML = 'Your name<span class="bd-req">*</span>';
+    waBox.querySelector('label').innerHTML = 'WhatsApp number<span class="bd-req">*</span>';
+    pinBox.querySelector('label').innerHTML = 'Delivery pincode<span class="bd-req">*</span>';
+    [[nameBox, 'name'], [waBox, 'whatsapp'], [pinBox, 'pincode']].forEach(function (p) { p[0].classList.add('bd-f'); p[0].dataset.f = p[1]; p[0].insertAdjacentHTML('beforeend', '<p class="bd-msg"></p>'); });
+    var dInp = form.querySelector('input[name="date"]'); dInp.min = new Date().toISOString().slice(0, 10);
+    form.setAttribute('novalidate', '');
     // The old "share details later in the WhatsApp group" note is replaced by the form itself
     Array.prototype.forEach.call(form.querySelectorAll('.bg-green-50'), function (n) { if (/written content/i.test(n.textContent)) n.style.display = 'none'; });
 
-    var g1 = el('<div class="bd-group"><p class="bd-h"><span>1</span> Event &amp; invitation</p><div class="bd-grid">' +
-      field('bd-event', 'Event name', {ph: 'e.g. Wedding', list: 'bd-events'}) +
+    var g1 = el('<div class="bd-group"><p class="bd-h"><span>1</span> Event &amp; names</p><div class="bd-grid">' +
+      field('bd-event', 'Event', {ph: 'e.g. Wedding', list: 'bd-events', req: true}) +
       '<datalist id="bd-events"><option>Wedding</option><option>Wedding &amp; Reception</option><option>Reception</option><option>Engagement</option><option>Juroon</option><option>Biya</option></datalist>' +
-      '<div class="bd-full"><span class="form-label">Invitation from</span><div class="bd-chips" id="bd-side">' +
-      ['Groom\'s side', 'Bride\'s side', 'Both families', 'Others'].map(function (s, i) { return '<button type="button" class="bd-chip' + (i === 0 ? ' on' : '') + '" data-v="' + esc(s) + '">' + esc(s) + '</button>'; }).join('') +
-      '</div></div></div></div>');
-    var g2 = el('<div class="bd-group"><p class="bd-h"><span>2</span> Names on the card</p><div class="bd-grid">' +
-      field('bd-bride', 'Bride\'s name', {ph: 'As it should appear'}) +
-      field('bd-groom', 'Groom\'s name', {ph: 'As it should appear'}) +
+      '<div class="bd-f bd-full" data-f="bd-side"><span class="form-label">Who is inviting?<span class="bd-req">*</span></span><div class="bd-chips" id="bd-side">' +
+      ['Groom\'s family', 'Bride\'s family', 'Both families', 'Others'].map(function (s) { return '<button type="button" class="bd-chip" data-v="' + esc(s) + '">' + esc(s) + '</button>'; }).join('') +
+      '</div><p class="bd-msg"></p></div>' +
+      field('bd-bride', 'Bride\'s name', {ph: 'As it should appear', req: true}) +
+      field('bd-groom', 'Groom\'s name', {ph: 'As it should appear', req: true}) +
       field('bd-bride-parents', 'Bride\'s parents', {ph: 'e.g. Mr. & Mrs. Anil Das', optional: true}) +
       field('bd-groom-parents', 'Groom\'s parents', {ph: 'e.g. Mr. & Mrs. Rakesh Bora', optional: true}) +
       '</div></div>');
-    var g3 = el('<div class="bd-group"><p class="bd-h"><span>3</span> When &amp; where</p><div class="bd-grid" id="bd-when"></div></div>');
-    var g4 = el('<div class="bd-group"><p class="bd-h"><span>4</span> Regards, photos &amp; notes</p><div class="bd-grid">' +
-      '<div class="bd-full"><span class="form-label">Regards / compliments from <span class="bd-opt">(optional)</span></span>' +
+    var g3 = el('<div class="bd-group"><p class="bd-h"><span>2</span> When &amp; where</p><div class="bd-grid" id="bd-when"></div></div>');
+    var g5 = el('<div class="bd-group"><p class="bd-h"><span>3</span> Your contact</p><div class="bd-grid" id="bd-contact"></div></div>');
+    var g4 = el('<details class="bd-more"><summary><span>Add more details <span class="bd-opt">(optional)</span><small>Regards, location QR, caricature photos, notes, written content file</small></span><i>+</i></summary><div class="bd-grid">' +
+      '<div class="bd-full"><span class="form-label">Regards / compliments from</span>' +
       '<div id="bd-regards-list" class="bd-members"></div>' +
       '<button type="button" id="bd-add-member" class="bd-add">+ Add member</button></div>' +
-      field('bd-location', 'Venue location link (for the QR code)', {ph: 'Paste a Google Maps link', optional: true, full: true, type: 'url', inputmode: 'url'}) +
+      field('bd-location', 'Venue location link (for the QR code)', {ph: 'Paste a Google Maps link', full: true, type: 'url', inputmode: 'url'}) +
       '<div class="bd-full"><label class="bd-toggle"><input type="checkbox" id="bd-cari"> I want a caricature of the bride &amp; groom</label>' +
-      '<div id="bd-cari-box" style="display:none;margin-top:8px"><div class="bd-drop" data-kind="caricature">Upload clear photos of the bride &amp; groom<br><small style="color:#a0959a">Front-facing photos work best · up to 8</small></div><div class="bd-files" data-for="caricature"></div></div></div>' +
-      field('bd-notes', 'Special notes', {ph: 'A verse, blessing line, extra functions, RSVP names, anything else', optional: true, long: true, full: true}) +
-      '<div class="bd-full"><span class="form-label">Written content as a file <span class="bd-opt">(optional)</span></span>' +
+      '<div id="bd-cari-box" style="display:none;margin-top:8px"><div class="bd-drop" data-kind="caricature">Upload clear photos of the bride &amp; groom<br><small style="color:#a0959a">Front-facing photos work best · up to 8 · or send them on WhatsApp later</small></div><div class="bd-files" data-for="caricature"></div></div></div>' +
+      field('bd-notes', 'Special notes', {ph: 'A verse, blessing line, extra functions, RSVP names, anything else', long: true, full: true}) +
+      '<div class="bd-full"><span class="form-label">Written content as a file</span>' +
       '<div class="bd-drop" data-kind="content">Upload a photo, PDF or Word file of your written content</div><div class="bd-files" data-for="content"></div></div>' +
-      '</div></div>');
-    var g5 = el('<div class="bd-group"><p class="bd-h"><span>5</span> Your contact &amp; delivery</p><div class="bd-grid" id="bd-contact"></div></div>');
+      '</div></details>');
 
     // Order: designs (already at top) → quantity + date → groups 1-5 → info and total
     var whenGrid = g3.querySelector('#bd-when');
     // Move the event date into "When & where", keep quantity on its own row
     var dateBox = form.querySelector('input[name="date"]').closest('div');
+    dateBox.classList.add('bd-f'); dateBox.dataset.f = 'date'; dateBox.insertAdjacentHTML('beforeend', '<p class="bd-hint">Tap to pick from the calendar</p><p class="bd-msg"></p>');
     whenGrid.appendChild(dateBox);
-    whenGrid.insertAdjacentHTML('beforeend', field('bd-time', 'Time', {ph: 'e.g. 7 PM onwards'}) + field('bd-venue', 'Venue', {ph: 'Hall / hotel name, town', full: true}));
+    whenGrid.insertAdjacentHTML('beforeend', field('bd-time', 'Time', {ph: 'e.g. 7 PM onwards', req: true}) + field('bd-venue', 'Venue', {ph: 'Hall / hotel name, town', full: true, req: true}));
     if (dateNote) whenGrid.appendChild(Object.assign(dateNote, {}));
     if (dateNote) dateNote.classList.add('bd-full');
     qtyGrid.classList.remove('grid-cols-2');
@@ -102,12 +114,19 @@
     contact.appendChild(nameBox); contact.appendChild(waBox); pinBox.classList.add('bd-full'); contact.appendChild(pinBox);
 
     var anchor = qtyGrid.nextSibling;
-    [g1, g2, g3, g4, g5].forEach(function (g) { form.insertBefore(g, anchor); });
+    [g1, g3, g5, g4].forEach(function (g) { form.insertBefore(g, anchor); });
+    var qIn = document.getElementById('booking-quantity');
+    var qBox = el('<div class="bd-qty">' + [100, 150, 200, 300, 500].map(function (n) { return '<button type="button" class="bd-chip" data-q="' + n + '">' + n + '</button>'; }).join('') + '</div>');
+    qIn.parentNode.appendChild(qBox);
+    function markQty() { qBox.querySelectorAll('.bd-chip').forEach(function (c) { c.classList.toggle('on', String(c.dataset.q) === String(qIn.value)); }); }
+    qBox.addEventListener('click', function (e) { var c = e.target.closest('[data-q]'); if (!c) return; qIn.value = c.dataset.q; if (window.updateTotalCalculator) window.updateTotalCalculator(); markQty(); });
+    qIn.addEventListener('input', markQty); markQty();
+    form.insertBefore(el('<p class="bd-intro">Fill these to get your first draft. Takes about 2 minutes, no payment now. Fields with <span class="bd-req">*</span> are needed.</p>'), form.firstChild);
     if (TEST) form.insertBefore(el('<p class="bd-test">Test copy: bookings here are not sent to the team.</p>'), form.firstChild);
 
     // Interactions
     g1.querySelectorAll('.bd-chip').forEach(function (b) {
-      b.addEventListener('click', function () { g1.querySelectorAll('.bd-chip').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); });
+      b.addEventListener('click', function () { g1.querySelectorAll('.bd-chip').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); clearBad(document.querySelector('[data-f="bd-side"]')); });
     });
     var list = g4.querySelector('#bd-regards-list');
     function addMember(v) {
@@ -120,7 +139,12 @@
     addMember(); addMember();
     g4.querySelector('#bd-add-member').addEventListener('click', function () { if (list.children.length < 20) addMember().focus(); });
     var cari = g4.querySelector('#bd-cari');
-    cari.addEventListener('change', function () { g4.querySelector('#bd-cari-box').style.display = cari.checked ? '' : 'none'; });
+    cari.addEventListener('change', function () { cari.dataset.touched = '1'; g4.querySelector('#bd-cari-box').style.display = cari.checked ? '' : 'none'; });
+    // Caricature designs: open the extras and tick caricature for them
+    setInterval(function () {
+      var t = (document.getElementById('booking-product-title') || {}).value || '';
+      if (/caricature/i.test(t) && !cari.dataset.touched && !cari.checked) { cari.checked = true; g4.open = true; g4.querySelector('#bd-cari-box').style.display = ''; }
+    }, 1000);
     g4.querySelectorAll('.bd-drop').forEach(function (d) {
       var kind = d.dataset.kind;
       var inp = document.createElement('input');
@@ -133,13 +157,14 @@
       d.addEventListener('drop', function (e) { e.preventDefault(); d.style.borderColor = ''; addFiles(kind, e.dataTransfer.files); });
       inp.addEventListener('change', function () { addFiles(kind, inp.files); inp.value = ''; });
     });
-    form.addEventListener('input', function (e) { if (e.target.classList) e.target.classList.remove('bd-err'); });
+    form.addEventListener('input', function (e) { clearBad(e.target.closest && e.target.closest('.bd-f')); });
+    form.addEventListener('change', function (e) { clearBad(e.target.closest && e.target.closest('.bd-f')); });
   }
 
   function addFiles(kind, list) {
     Array.prototype.forEach.call(list, function (f) {
       if (files[kind].length >= 8) return;
-      if (f.size > 15 * 1024 * 1024) { alert(f.name + ' is larger than 15 MB.'); return; }
+      if (f.size > 15 * 1024 * 1024) { var mm = document.getElementById('booking-message'); if (mm) { mm.textContent = f.name + ' is larger than 15 MB, so it was left out.'; mm.className = 'text-center text-xs mt-1 text-red-500 font-bold'; } return; }
       files[kind].push(f);
     });
     renderFiles(kind);
@@ -157,6 +182,8 @@
     });
   }
 
+  function clearBad(w) { if (w) w.classList.remove('bd-bad'); }
+  function setBad(key, msg) { var w = document.querySelector('[data-f="' + key + '"]'); if (!w) return null; w.classList.add('bd-bad'); w.querySelector('.bd-msg').textContent = msg; return w; }
   function val(id) { var n = document.getElementById(id); return n ? n.value.trim() : ''; }
 
   async function upload(kind) {
@@ -173,19 +200,31 @@
   window.submitBooking = async function (e) {
     e.preventDefault();
     var form = e.target;
-    var need = [['bd-event', 'event name'], ['bd-bride', 'bride\'s name'], ['bd-groom', 'groom\'s name'], ['bd-time', 'time'], ['bd-venue', 'venue']];
-    var missing = need.filter(function (n) { return !val(n[0]); });
-    if (missing.length) {
-      missing.forEach(function (n) { document.getElementById(n[0]).classList.add('bd-err'); });
-      var first = document.getElementById(missing[0][0]); first.focus(); first.scrollIntoView({behavior: 'smooth', block: 'center'});
-      var m = document.getElementById('booking-message');
-      m.textContent = 'Please fill in: ' + missing.map(function (n) { return n[1]; }).join(', ') + '.';
+    var bad = [];
+    function need(ok, key, msg) { if (!ok) { var w = setBad(key, msg); if (w) bad.push(w); } }
+    var phone = String(form.whatsapp.value || '').replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '');
+    need(val('bd-event'), 'bd-event', 'Please enter the event, e.g. Wedding.');
+    need(document.querySelector('#bd-side .bd-chip.on'), 'bd-side', 'Please pick who is inviting.');
+    need(val('bd-bride'), 'bd-bride', 'Please enter the bride\'s name.');
+    need(val('bd-groom'), 'bd-groom', 'Please enter the groom\'s name.');
+    need(form.date.value, 'date', 'Please pick the event date.');
+    need(val('bd-time'), 'bd-time', 'Please enter the time.');
+    need(val('bd-venue'), 'bd-venue', 'Please enter the venue.');
+    need(String(form.name.value || '').trim(), 'name', 'Please enter your name.');
+    need(/^[6-9]\d{9}$/.test(phone), 'whatsapp', 'Please enter a 10-digit WhatsApp number.');
+    need(/^\d{6}$/.test(String(form.pincode.value || '').trim()), 'pincode', 'Please enter a 6-digit pincode.');
+    var q = parseInt(form.quantity.value, 10);
+    if (!(q >= 100)) { form.quantity.value = 100; if (window.updateTotalCalculator) window.updateTotalCalculator(); }
+    var m = document.getElementById('booking-message');
+    if (bad.length) {
+      bad[0].scrollIntoView({behavior: 'smooth', block: 'center'});
+      var fi = bad[0].querySelector('input,textarea,button'); if (fi) setTimeout(function () { fi.focus({preventScroll: true}); }, 350);
+      m.textContent = bad.length === 1 ? 'One detail is missing, marked in red.' : bad.length + ' details are missing, marked in red.';
       m.className = 'text-center text-xs mt-1 min-h-[1rem] text-red-500 font-bold';
       return;
     }
-    if (document.getElementById('bd-cari').checked && !files.caricature.length) {
-      if (!confirm('You asked for a caricature but added no photos. Book anyway and send photos on WhatsApp later?')) return;
-    }
+    m.textContent = '';
+    form.whatsapp.value = phone;
     var btn = document.getElementById('booking-submit-btn');
     btn.disabled = true; btn.textContent = files.caricature.length || files.content.length ? 'Uploading photos…' : 'Booking…';
     var orderId = 'ORD-' + Math.floor(100000 + Math.random() * 900000);
@@ -249,11 +288,20 @@
     var wa = document.getElementById('success-wa-btn');
     if (wa) wa.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(text);
     var succ = document.getElementById('booking-success-container');
+    var h3 = succ.querySelector('h3');
+    if (h3 && h3.nextElementSibling && h3.nextElementSibling.tagName === 'P') h3.nextElementSibling.style.display = 'none';
+    Array.prototype.forEach.call(succ.querySelectorAll('h4'), function (h) { if (/what happens next/i.test(h.textContent)) h.parentNode.style.display = 'none'; });
+    if (wa) {
+      wa.innerHTML = '<i data-lucide="message-circle" class="w-5 h-5"></i> Send details on WhatsApp';
+      var waNote = wa.nextElementSibling; if (waNote && waNote.tagName === 'P') waNote.textContent = 'All your details are typed in. Just press send.';
+    }
     var extra = succ.querySelector('#bd-success-extra');
-    if (!extra) { extra = document.createElement('div'); extra.id = 'bd-success-extra'; extra.style.cssText = 'width:100%;display:flex;flex-direction:column;gap:8px;margin-bottom:14px'; succ.querySelector('h3').parentNode.insertBefore(extra, succ.querySelector('h3').nextSibling.nextSibling); }
-    extra.innerHTML = (TEST ? '<p class="bd-test">Test copy: this booking was not sent to the team.</p>' : '') +
-      '<a href="' + HUB + '?order=' + encodeURIComponent(orderId) + '&k=card" style="display:block;background:#1a0510;color:#fff;border-radius:12px;padding:12px;font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;text-decoration:none">Open your order page</a>' +
-      '<p style="font-size:12px;color:#5c4d54;margin:0">Your first draft will be live there within 24 hours. Tap the WhatsApp button below to send us your details too.</p>';
+    if (!extra) { extra = document.createElement('div'); extra.id = 'bd-success-extra'; extra.style.cssText = 'width:100%;display:flex;flex-direction:column;gap:8px;margin-bottom:12px'; }
+    if (TEST && h3) { var tb = succ.querySelector('#bd-test-note') || el('<p class="bd-test" id="bd-test-note" style="width:100%;margin-bottom:12px">Test copy: this booking was not sent to the team.</p>'); h3.after(tb); }
+    extra.innerHTML = '<p style="font-size:13px;color:#3d2c33;margin:0">Your first draft will be ready on your order page within 24 hours. We\'ll message you on WhatsApp when it\'s there.</p>' +
+      '<a href="' + HUB + '?order=' + encodeURIComponent(orderId) + '&k=card" style="display:block;background:#1a0510;color:#fff;border-radius:12px;padding:12px;font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;text-decoration:none">Open your order page</a>';
+    var anchorEl = (wa && wa.nextElementSibling && wa.nextElementSibling.tagName === 'P') ? wa.nextElementSibling : wa;
+    if (anchorEl) anchorEl.after(extra); else succ.appendChild(extra);
     document.getElementById('booking-main-view').classList.add('hidden');
     succ.classList.remove('hidden'); succ.classList.add('flex');
     if (window.lucide) window.lucide.createIcons();

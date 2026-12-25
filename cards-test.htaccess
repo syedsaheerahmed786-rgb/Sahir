@@ -1,0 +1,5 @@
+DirectoryIndex index.php
+Header set X-Robots-Tag "noindex, nofollow"
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^uploads/([A-Za-z0-9._-]+\.(png|jpe?g|webp|gif))$ /meraki-cards/uploads/$1 [L]
