@@ -486,7 +486,7 @@
     // Only when the form itself is in front (not while the cover or inside picker is open)
     function onTop() {
       var mv = document.getElementById('booking-main-view') || form, r = form.getBoundingClientRect();
-      var y = Math.min(Math.max(r.top + 40, 90), innerHeight - 140), hit = document.elementFromPoint(innerWidth / 2, y);
+      var y = Math.min(Math.max(r.top + 40, innerHeight * 0.45), innerHeight - 160), hit = document.elementFromPoint(innerWidth / 2, y);
       return !!hit && mv.contains(hit);
     }
     function flyTo(n) {
