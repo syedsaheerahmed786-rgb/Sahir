@@ -160,7 +160,7 @@
         var v = b.dataset.v;
         g3.querySelector('#bd-when-blocks').style.display = '';
         g3.querySelector('[data-blk="a"] .bd-sub').textContent = v === 'Reception only' ? 'Reception' : 'Wedding';
-        if (v === 'Other event') { var evI = document.getElementById('bd-event'); if (evI && evI.dataset.auto) { evI.value = ''; delete evI.dataset.auto; } if (evI) setTimeout(function () { evI.focus(); }, 50); }
+        if (v === 'Other event') { var evI = document.getElementById('bd-event'); if (evI && evI.dataset.auto) { evI.value = ''; delete evI.dataset.auto; } if (evI && !window.__bdSync) setTimeout(function () { evI.focus(); }, 50); }
         g3.querySelector('[data-blk="a"] .bd-sub').style.display = v === 'Both' ? '' : 'none';
         g3.querySelector('#bd-b-wrap').style.display = v === 'Both' ? '' : 'none';
         var ev = document.getElementById('bd-event');
@@ -210,7 +210,7 @@
       var cur = document.querySelector('#bd-for .bd-chip.on');
       if (cur && cur.dataset.v === want) return;
       var b = document.querySelector('#bd-for .bd-chip[data-v="' + want + '"]'); if (!b) return;
-      var keep = ev.value; b.click(); ev.value = keep; delete ev.dataset.auto;
+      var keep = ev.value; window.__bdSync = 1; b.click(); window.__bdSync = 0; ev.value = keep; delete ev.dataset.auto;
     }
     document.getElementById('bd-event').addEventListener('change', syncFromEvent);
     document.getElementById('bd-event').addEventListener('blur', syncFromEvent);
