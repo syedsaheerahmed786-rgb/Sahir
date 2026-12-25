@@ -521,7 +521,7 @@
       "Bride's family address": ((document.getElementById('bd-bride-addr') || {}).value || '').trim(),
       "Groom's family address": ((document.getElementById('bd-groom-addr') || {}).value || '').trim(),
       'Regards': Array.prototype.map.call(document.querySelectorAll('#bd-regards-list input'), function (i) { return i.value.trim(); }).filter(Boolean).join(', '),
-      'Caricature': document.getElementById('bd-cari').checked ? 'Yes' + (cariUrls.length ? ' (' + cariUrls.length + ' photos)' : ' (photos to follow)') : 'No',
+      'Caricature': document.getElementById('bd-cari').checked ? 'Yes' + (cariUrls.length ? ' (' + cariUrls.length + (cariUrls.length === 1 ? ' photo)' : ' photos)') : ' (photos to follow)') : 'No',
       'Notes': val('bd-notes')
     });
     var payload = {
