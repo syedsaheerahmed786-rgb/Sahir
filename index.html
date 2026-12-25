@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Meraki Design Approval</title>
+<!-- v2 (live 25 Dec 2026): easier zoom, tap-to-pin with types and photos, close-ups for editors. Old page: index.html.bak-20261225 -->
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#FDFCFC">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -257,6 +258,54 @@ dialog.full { width: 100vw; max-width: 100vw; height: 100vh; height: 100dvh; max
   .panel { padding: 16px; border-radius: 16px; }
   .stage-hint .btn { width: 100%; }
 }
+/* embedded in a dashboard (?embed=1): no site header, tighter spacing */
+body.embed { background: transparent; }
+body.embed .wrap { padding: 8px 4px 24px; gap: 12px; max-width: none; }
+body.embed .top, body.embed .wrap > a.small[href="#/"] { display: none; }
+body.embed .panel { padding: 14px; border-radius: 14px; box-shadow: none; }
+body.embed h1 { font-size: 1.25rem !important; }
+body.embed .grid-2 { gap: 12px; }
+/* in a narrow panel, the corrections come before the design */
+@media (max-width: 900px) { body.embed #tabBody .grid-2 > section.panel { order: -1; } }
+/* v2: corrections made easy */
+.top-right > span { max-width: 46vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.how li { background: var(--sunk); border-radius: 12px; padding: 10px; font-size: .82rem; line-height: 1.35; display: flex; flex-direction: column; gap: 4px; }
+.how li b { font-size: 1.1rem; color: var(--accent); font-family: var(--f-display); }
+.cats { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.cats button { flex: none; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 999px; padding: 7px 12px; font-size: .82rem; font-weight: 600; min-height: 36px; }
+.cats button[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.crop { flex: none; width: 64px; height: 64px; border-radius: 10px; overflow: hidden; background: var(--sunk); border: 1px solid var(--line); padding: 0; display: block; }
+.crop img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.crop.big { width: 100%; height: 120px; border-radius: 12px; }
+.crop.big img { object-fit: contain; background: #fff; }
+.citem.v2 { grid-template-columns: 26px 64px 1fr auto; }
+.citem.v2.nocrop { grid-template-columns: 26px 1fr auto; }
+.citem .photo { margin-top: 6px; display: inline-flex; align-items: center; gap: 8px; font-size: .8rem; color: var(--muted); }
+.citem .photo img { width: 54px; height: 54px; object-fit: cover; border-radius: 8px; background: var(--sunk); cursor: zoom-in; }
+.citem .cat { display: inline-block; font-size: .7rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); margin-right: 6px; }
+.photo-row { display: flex; align-items: center; gap: 10px; }
+.photo-row img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; background: var(--sunk); }
+.attach { position: relative; overflow: hidden; }
+.attach input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.fv-send { background: var(--grad) !important; color: #fff !important; font-weight: 800; }
+.fv-coach { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 5; background: rgba(26,5,16,.88); color: #fff; border-radius: 18px; padding: 18px 20px; width: min(320px, calc(100% - 40px)); display: flex; flex-direction: column; gap: 10px; text-align: center; font-size: .92rem; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+.fv-coach .btn { background: #fff !important; color: var(--ink) !important; }
+.fv-sheet .hint-move { font-size: .78rem; color: var(--muted); }
+.fv-sheet { max-height: 72%; overflow: auto; }
+.sheet-top { display: flex; gap: 10px; align-items: flex-start; }
+.fv-sheet .sheet-top .crop { width: 76px; height: 76px; }
+.prog { height: 6px; border-radius: 99px; background: var(--sunk); overflow: hidden; }
+.prog i { display: block; height: 100%; background: var(--ok); }
+.review-list { max-height: 50vh; overflow: auto; }
+.photo-view { max-width: 100%; max-height: 70vh; display: block; margin: 0 auto; border-radius: 10px; }
+@media (max-width: 560px) {
+  .citem.v2 { grid-template-columns: 26px 56px 1fr; }
+  .citem.v2.nocrop { grid-template-columns: 26px 1fr; }
+  .citem.v2 > :last-child { grid-column: 2 / -1; }
+  .crop { width: 56px; height: 56px; }
+  .how li { font-size: .76rem; padding: 8px; }
+}
 #toast { position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-size: .9rem; z-index: 99; max-width: calc(100vw - 32px); opacity: 0; transition: opacity .2s; pointer-events: none; }
 #toast.show { opacity: 1; }
 #toast.bad { background: var(--bad); color: #fff; }
@@ -278,13 +327,20 @@ dialog.full { width: 100vw; max-width: 100vw; height: 100vh; height: 100dvh; max
 
 <script>
 /* ======================= settings ======================= */
+// ?demo=1 tries the portal with made-up files saved only in this browser (nothing reaches the Google Sheet).
+const DEMO_URL = new URLSearchParams(location.search).has("demo");
+// ?embed=1 shows the editor screens inside a dashboard's order panel; #/order/ORD-… opens that order's file.
+const EMBED = new URLSearchParams(location.search).has("embed");
+if (EMBED) document.body.classList.add("embed");
 const CONFIG = {
   // Web-app URL of apps-script/ApprovalPortal.gs (it ends in /exec). See README.md.
   // Leave it empty to try the portal in demo mode: everything is then saved only in this browser.
-  endpoint: "https://script.google.com/macros/s/AKfycbxgNNE0FG57JQ7yr9XQrhFxkDgbLHg9yjyYgeK9BVGyKQIcumUlQeqlXHBZOpd56U6y/exec",
+  endpoint: DEMO_URL ? "" : "https://script.google.com/macros/s/AKfycbxgNNE0FG57JQ7yr9XQrhFxkDgbLHg9yjyYgeK9BVGyKQIcumUlQeqlXHBZOpd56U6y/exec",
   countryCode: "91",   // added to 10-digit numbers for WhatsApp links
   studio: "Meraki"
 };
+// Demo sign-ins are kept apart, so trying the demo never signs an editor out of the real portal.
+const AUTH_KEY = CONFIG.endpoint ? "meraki-approval-editor" : "meraki-approval-demo-editor";
 
 const LIB = {
   jspdf: "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
@@ -294,7 +350,7 @@ const LIB = {
 };
 const SOURCE_EDGE = 3508;   // longest side an upload is read at (A4 at 300 dpi), so A4 spreads split into sharp A5 halves
 const PRINT_EDGE = 2480;    // longest side of a stored print page: A5 at 300 dpi
-const PREVIEW_EDGE = 1200;  // longest side of the image customers see
+const PREVIEW_EDGE = 1800;  // longest side of the image customers see (v2: sharper when zoomed in)
 const PAPER = { A4: [210, 297], A5: [148, 210] };
 
 /* Card formats. Each one says which designs the editor uploads (pages), how the customer sees them (views),
@@ -585,7 +641,8 @@ function waLink(phone, text) {
   if (d.length === 10) d = CONFIG.countryCode + d;
   return "https://wa.me/" + d + "?text=" + encodeURIComponent(text);
 }
-const customerLink = p => location.origin + location.pathname + "?c=" + p.token;
+// Links sent to customers open the live portal (/approval/) while this is the test version; "Open customer view" opens this page.
+const customerLink = (p, here) => location.origin + (here || DEMO_URL ? location.pathname : location.pathname.replace(/approval-test\/?/, "approval/")) + "?c=" + p.token + (DEMO_URL ? "&demo=1" : "");
 // The same checks as the script's address_(): returns the cleaned address, or an error message.
 function checkAddress(a = {}) {
   const out = { name: String(a.name || "").trim(), phone: String(a.phone || "").replace(/[^\d+]/g, ""), address: String(a.address || "").trim(), pincode: String(a.pincode || "").replace(/\D/g, "") };
@@ -635,7 +692,7 @@ function pageWarnings(cfg, key, page) {
 }
 
 /* ======================= data: Google Sheet backend ======================= */
-let auth = store.get("meraki-approval-editor", null);
+let auth = store.get(AUTH_KEY, null);
 const imgCache = new Map();
 function check(r) {
   if (r && r.status === "ok") return r;
@@ -862,11 +919,23 @@ const dlg = $("#dlg");
 function openDialog(html, bind, full) {
   dlg.className = full === true ? "full" : full || "";
   dlg.innerHTML = html;
+  dlg.style.cssText = "";
   dlg.showModal();
+  placeInFrame();
   $$("[data-close]", dlg).forEach(b => b.addEventListener("click", e => { e.preventDefault(); dlg.close(); }));
   bind && bind(dlg);
 }
 dlg.addEventListener("click", e => { if (e.target === dlg && !dlg.classList.contains("full")) dlg.close(); });
+// Inside a dashboard the frame is taller than the screen: put dialogs where the editor is looking.
+function placeInFrame() {
+  if (!EMBED || !window.frameElement) return;
+  try {
+    const r = window.frameElement.getBoundingClientRect(), H = parent.innerHeight;
+    const top = Math.max(0, -r.top), vis = Math.max(320, Math.min(H, r.bottom) - Math.max(0, r.top));
+    if (dlg.classList.contains("full")) dlg.style.cssText = `position:fixed;top:${top}px;height:${vis}px;max-height:${vis}px`;
+    else dlg.style.cssText = `margin:${top + 16}px auto auto;max-height:${vis - 32}px;overflow:auto`;
+  } catch (e) { /* not the same site */ }
+}
 function confirmDialog(title, body, okLabel, okClass = "primary") {
   return new Promise(res => {
     openDialog(`<form method="dialog"><h2>${esc(title)}</h2><div>${body}</div>
@@ -884,25 +953,39 @@ function confirmDialog(title, body, okLabel, okClass = "primary") {
 // Phones and tablets get the full view when a page is tapped; a mouse can place pins straight on the page.
 const narrow = () => matchMedia("(max-width: 760px), (pointer: coarse)").matches;
 
-// Full-screen view of a draft's pages: pinch or +/- to zoom, arrows or swipe to change page.
-// o: { project, draft, start, pins() -> corrections list, editable, n (draft number for new corrections), onClose(changed) }
+// Full-screen view of a draft's pages: pinch, double-tap or +/- to zoom, arrows or swipe to change page,
+// tap a spot to add a correction there (tap again to move the pin before saving).
+// o: { project, draft, start, pins() -> corrections list, editable, n, onClose(changed), onSend(), pendingCount(), focus: {x, y} }
 function fullView(o) {
   const p = o.project, cfg = p.config;
   const keys = cfg.pages.map(x => x.key).filter(k => o.draft.pages[k]);
   // pinched: the current touch used two fingers, so lifting them must not add a correction.
-  let i = Math.max(0, keys.indexOf(o.start)), z = 1, changed = false, pinched = false, swipe = null;
+  let i = Math.max(0, keys.indexOf(o.start)), z = 1, changed = false, pinched = false, swipe = null, tapTimer = null, lastTap = 0;
+  let form = null; // the open correction form: { item, editing, move(x, y) }
+  const coach = o.editable && !store.get("meraki-approval-coach", false);
   openDialog(`<div class="fv">
     <div class="fv-bar"><button class="btn" data-close aria-label="Close full view">✕</button><b id="fvTitle"></b>
       <span class="row" style="gap:6px"><button class="btn" data-z="-1" aria-label="Zoom out">−</button><button class="btn" data-z="1" aria-label="Zoom in">+</button></span></div>
-    <div class="fv-scroll" id="fvScroll"><div class="fv-page ${o.editable ? "tap" : ""}" id="fvPage"><img id="fvImg" alt="" draggable="false"><div id="fvPins"></div></div></div>
+    <div class="fv-scroll" id="fvScroll"><div class="fv-page ${o.editable ? "tap" : ""}" id="fvPage"><img id="fvImg" alt="Design page: tap a spot to mark a correction" draggable="false"><div id="fvPins"></div></div></div>
     <div class="fv-foot"><button class="btn" id="fvPrev" aria-label="Previous page">‹</button>
-      <span class="fv-hint">${o.editable ? "Tap the spot that needs a change" : "Pinch or use + to zoom"}</span>
+      <span id="fvMid" style="flex:1;display:flex;justify-content:center"></span>
       <button class="btn" id="fvNext" aria-label="Next page">›</button></div>
     <form class="fv-sheet" id="fvSheet" hidden></form>
+    ${coach ? `<div class="fv-coach" id="fvCoach"><b style="font-size:1.05rem">Mark your corrections</b>
+      <span>1. Pinch or double-tap to zoom in</span><span>2. Tap the exact spot that is wrong</span><span>3. Write the change, add a photo if needed</span>
+      <span>4. When you're done, press Send</span><button type="button" class="btn" id="fvCoachOk">Got it</button></div>` : ""}
   </div>`, d => {
     const scroll = $("#fvScroll", d), page = $("#fvPage", d), img = $("#fvImg", d), sheet = $("#fvSheet", d);
-    img.onload = () => page.classList.remove("loading");
+    img.onload = () => { page.classList.remove("loading"); if (o.focus && keys[i] === o.start) { const f = o.focus; o.focus = null; zoomAt(2.6, f.x, f.y); } };
     const key = () => keys[i], meta = () => o.draft.pages[key()];
+    $("#fvCoachOk", d) && $("#fvCoachOk", d).addEventListener("click", () => { store.set("meraki-approval-coach", true); $("#fvCoach", d).remove(); });
+    const mid = () => {
+      const n = o.pendingCount ? o.pendingCount() : 0;
+      $("#fvMid", d).innerHTML = o.editable && n
+        ? `<button type="button" class="btn fv-send" id="fvSend">Review & send ${n} correction${n === 1 ? "" : "s"}</button>`
+        : `<span class="fv-hint">${o.editable ? "Tap the spot that needs a change" : "Pinch or double-tap to zoom"}</span>`;
+      $("#fvSend", d) && $("#fvSend", d).addEventListener("click", () => { dlg.close(); o.onSend && setTimeout(o.onSend, 50); });
+    };
     // Width of the page at zoom 1: the whole page fits the screen.
     const fitW = () => {
       const m = meta(), ratio = m && m.w ? m.w / m.h : 148 / 210;
@@ -910,14 +993,20 @@ function fullView(o) {
     };
     // Zoom around a point on screen (cx, cy relative to the scroll box), keeping that point still.
     const zoomTo = (nz, cx = scroll.clientWidth / 2, cy = scroll.clientHeight / 2) => {
-      nz = Math.max(1, Math.min(5, nz));
+      nz = Math.max(1, Math.min(6, nz));
       const ow = page.offsetWidth || 1, oh = page.offsetHeight || 1;
       const fx = (scroll.scrollLeft + cx - page.offsetLeft) / ow, fy = (scroll.scrollTop + cy - page.offsetTop) / oh;
       z = nz; page.style.width = Math.round(fitW() * z) + "px";
       scroll.scrollLeft = page.offsetLeft + fx * page.offsetWidth - cx;
       scroll.scrollTop = page.offsetTop + fy * page.offsetHeight - cy;
     };
-    const pinsHTML = (extra) => o.pins().filter(m => m.page === key() && m.x !== null && m.x !== undefined).concat(extra || [])
+    // Zoom so a spot on the page (x, y in %) sits in the middle of the screen.
+    const zoomAt = (nz, x, y) => {
+      z = Math.max(1, Math.min(6, nz)); page.style.width = Math.round(fitW() * z) + "px";
+      scroll.scrollLeft = page.offsetLeft + x / 100 * page.offsetWidth - scroll.clientWidth / 2;
+      scroll.scrollTop = page.offsetTop + y / 100 * page.offsetHeight - scroll.clientHeight / 2;
+    };
+    const pinsHTML = (extra) => o.pins().filter(m => m.page === key() && m.x !== null && m.x !== undefined && !(form && form.editing && m.kind === "pending" && m.pi === form.index)).concat(extra || [])
       .map(m => `<button type="button" class="pin ${m.kind}" style="left:${m.x}%;top:${m.y}%" data-num="${m.num || ""}" title="${esc(m.text || "")}">${m.num || "+"}</button>`).join("");
     const drawPins = extra => {
       $("#fvPins", d).innerHTML = pinsHTML(extra);
@@ -934,44 +1023,72 @@ function fullView(o) {
       const m = meta(); page.style.aspectRatio = m && m.w ? `${m.w} / ${m.h}` : "148 / 210";
       z = 1; page.style.width = Math.round(fitW()) + "px"; img.removeAttribute("src"); page.classList.add("loading");
       imageSrc(p, meta().preview).then(src => { if (keys[i] === key()) img.src = src; }).catch(() => { page.classList.remove("loading"); img.alt = "Couldn't load this page"; });
-      closeSheet(); drawPins();
+      closeSheet(); mid();
     };
-    function closeSheet() { sheet.hidden = true; sheet.innerHTML = ""; drawPins(); }
+    function closeSheet() { sheet.hidden = true; sheet.innerHTML = ""; form = null; scroll.style.paddingBottom = ""; drawPins(); }
+    // Keeps the pin in view above the correction box.
+    const liftPin = () => requestAnimationFrame(() => {
+      scroll.style.paddingBottom = (sheet.offsetHeight + 12) + "px";
+      const pin = $("#fvPins .pin.new", d) || $("#fvPins .pin", d);
+      if (pin) { const r = pin.getBoundingClientRect(), sr = scroll.getBoundingClientRect(), room = sr.height - sheet.offsetHeight;
+        if (r.top - sr.top > room - 40 || r.top < sr.top) scroll.scrollTop += (r.top - sr.top) - room / 2; }
+    });
     // The correction box slides up over the bottom of the screen; the page stays in view above it.
     function openSheet(item, index, readOnly) {
       const editing = index !== null && index !== undefined;
-      if (!readOnly && !editing) drawPins([{ ...item, kind: "new" }]);
-      sheet.innerHTML = readOnly
-        ? `<b>Correction ${item.num} · ${esc(item.kind === "done" ? "fixed" : "sent")}</b><p style="white-space:pre-wrap">${esc(item.text)}</p>
-           <div class="row" style="justify-content:flex-end"><button type="button" class="btn" data-sheet-close>Close</button></div>`
-        : `<b>${editing ? "Edit correction" : "What should change here?"}</b>
-           <textarea name="text" rows="3" maxlength="2000" required placeholder="e.g. The groom's father's name should be spelled …">${esc(item.text || "")}</textarea>
-           <div class="row" style="justify-content:flex-end">${editing ? `<button type="button" class="btn ghost" id="fvDel" style="margin-right:auto">Delete</button>` : ""}
-             <button type="button" class="btn" data-sheet-close>Cancel</button><button class="btn primary">${editing ? "Save" : "Add correction"}</button></div>`;
-      sheet.hidden = false;
-      $("[data-sheet-close]", sheet).addEventListener("click", closeSheet);
-      if (readOnly) return;
-      const ta = $("textarea", sheet); setTimeout(() => ta.focus(), 50);
-      sheet.onsubmit = e => {
-        e.preventDefault();
-        const text = ta.value.trim(); if (!text) return;
-        const list = store.get(pendingKey(o.n), []);
-        const it = { page: item.page, x: item.x, y: item.y, text };
-        if (editing) list[index] = it; else list.push(it);
-        store.set(pendingKey(o.n), list); changed = true;
-        closeSheet(); toast(editing ? "Saved." : "Added. Send all corrections together when you're done.");
-      };
-      const del = $("#fvDel", sheet);
-      del && del.addEventListener("click", () => {
-        const list = store.get(pendingKey(o.n), []); list.splice(index, 1); store.set(pendingKey(o.n), list);
-        changed = true; closeSheet();
+      if (readOnly) {
+        const ph = item.photoFile ? `<img data-file="${esc(item.photoFile)}" alt="Photo" style="max-width:100%;max-height:30vh;border-radius:10px;align-self:flex-start">` : "";
+        sheet.innerHTML = `<b>Correction ${item.num} · ${esc(item.kind === "done" ? "fixed" : "sent")}</b><p style="white-space:pre-wrap">${esc(item.text)}</p>${ph}
+           <div class="row" style="justify-content:flex-end"><button type="button" class="btn" data-sheet-close>Close</button></div>`;
+        sheet.hidden = false; form = null; hydrate(sheet, p);
+        $("[data-sheet-close]", sheet).addEventListener("click", closeSheet);
+        return;
+      }
+      const it = { page: item.page, x: item.x, y: item.y, text: item.text || "", photo: item.photo || "" };
+      form = { item: it, editing, index };
+      const redrawNewPin = () => drawPins(editing ? [{ ...it, kind: "new", num: "" }] : [{ ...it, kind: "new" }]);
+      redrawNewPin();
+      sheet.innerHTML = corrFormHTML(it, editing, true);
+      sheet.hidden = false; liftPin();
+      form.move = (x, y) => { it.x = x; it.y = y; redrawNewPin(); fillFormCrop(sheet, p, o.draft, it); };
+      bindCorrForm(sheet, it, {
+        project: p, draft: o.draft,
+        onCancel: closeSheet,
+        onSave: saved => {
+          const list = store.get(pendingKey(o.n), []);
+          if (editing) list[index] = saved; else list.push(saved);
+          store.set(pendingKey(o.n), list); changed = true;
+          closeSheet(); mid();
+          toast(editing ? "Saved." : "Added. Tap another spot, or press Send when you're done.");
+        },
+        onDelete: editing ? () => {
+          const list = store.get(pendingKey(o.n), []); const [gone] = list.splice(index, 1); store.set(pendingKey(o.n), list);
+          if (gone && gone.photo) idb.del(gone.photo).catch(() => {});
+          changed = true; closeSheet(); mid();
+        } : null
       });
     }
-    img.addEventListener("click", e => {
-      if (!o.editable || !sheet.hidden || pinched) return;
+    const spotOf = e => {
       const r = img.getBoundingClientRect();
-      const x = Math.round((e.clientX - r.left) / r.width * 1000) / 10, y = Math.round((e.clientY - r.top) / r.height * 1000) / 10;
-      openSheet({ page: key(), x, y }, null);
+      return { x: Math.round((e.clientX - r.left) / r.width * 1000) / 10, y: Math.round((e.clientY - r.top) / r.height * 1000) / 10 };
+    };
+    img.addEventListener("click", e => {
+      if (pinched) return;
+      const now = Date.now(), s = spotOf(e), sr = scroll.getBoundingClientRect();
+      // Double tap: zoom in on that spot, or back out to the whole page.
+      if (now - lastTap < 320) {
+        clearTimeout(tapTimer); lastTap = 0;
+        if (z > 1.2) zoomTo(1); else zoomTo(2.6, e.clientX - sr.left, e.clientY - sr.top);
+        return;
+      }
+      lastTap = now;
+      if (!o.editable) return;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => {
+        if (form && !form.editing) { form.move(s.x, s.y); return; } // tap again moves the new pin
+        if (!sheet.hidden) return;
+        openSheet({ page: key(), x: s.x, y: s.y }, null);
+      }, 300);
     });
     // Two fingers zoom; one finger pans (the browser scrolls) or, at zoom 1, swipes to the next page.
     let pinch = null;
@@ -1000,14 +1117,152 @@ function fullView(o) {
         swipe = null;
       }
     });
+    // Mouse wheel with Ctrl (or a trackpad pinch) zooms on a computer.
+    scroll.addEventListener("wheel", e => {
+      if (!e.ctrlKey) return;
+      e.preventDefault();
+      const r = scroll.getBoundingClientRect();
+      zoomTo(z * (e.deltaY < 0 ? 1.15 : 1 / 1.15), e.clientX - r.left, e.clientY - r.top);
+    }, { passive: false });
     $$("[data-z]", d).forEach(b => b.addEventListener("click", () => zoomTo(z * (+b.dataset.z > 0 ? 1.6 : 1 / 1.6))));
     $("#fvPrev", d).addEventListener("click", () => { if (i > 0) { i--; show(); } });
     $("#fvNext", d).addEventListener("click", () => { if (i < keys.length - 1) { i++; show(); } });
+    const onKey = e => {
+      if (!sheet.hidden || e.target.closest("textarea, input")) return;
+      if (e.key === "ArrowRight" && i < keys.length - 1) { i++; show(); }
+      if (e.key === "ArrowLeft" && i > 0) { i--; show(); }
+    };
+    addEventListener("keydown", onKey);
     const fit = () => { page.style.width = Math.round(fitW() * z) + "px"; };
     addEventListener("resize", fit);
-    dlg.addEventListener("close", () => { removeEventListener("resize", fit); if (o.onClose) o.onClose(changed); }, { once: true });
+    dlg.addEventListener("close", () => { removeEventListener("resize", fit); removeEventListener("keydown", onKey); clearTimeout(tapTimer); if (o.onClose) o.onClose(changed); }, { once: true });
     requestAnimationFrame(show);
   }, true);
+}
+
+/* ======================= v2: correction types, photos, close-ups ======================= */
+// Quick types the customer can pick; the label is saved at the start of the text ("Spelling: …").
+const CATS = [
+  ["Spelling", "Write it the right way, e.g. Phukan → Phookan"],
+  ["Name", "Which name, and how it should read"],
+  ["Date / time", "The correct date or time"],
+  ["Venue", "The correct venue or address"],
+  ["Remove", "What should be removed"],
+  ["Add", "What to add, and where"],
+  ["Photo", "Which photo to use (add it below)"],
+  ["Design / colour", "What to change in the look"],
+  ["Other", "Describe the change"]
+];
+const CAT_RE = new RegExp("^(" + CATS.map(c => c[0].replace(/[\/]/g, "\\/")).join("|") + "): ");
+const splitCat = t => { const m = String(t || "").match(CAT_RE); return m ? [m[1], t.slice(m[0].length)] : ["", String(t || "")]; };
+const catText = t => { const [c, b] = splitCat(t); return (c ? `<span class="cat">${esc(c)}</span>` : "") + esc(b); };
+// A photo with a correction is saved as a customer picture (type "design") whose text starts with this.
+const PHOTO_MARK = "📷 Photo";
+const isPhoto = m => m.type === "design" && String(m.text || "").startsWith(PHOTO_MARK) && /^drive:/.test(m.ref || "");
+const photosOf = (p, n) => p.messages.filter(m => isPhoto(m) && m.draft === n);
+// Adds each sent photo to its correction (by number); photos that match none come back as extra items.
+function withPhotos(p, n, list) {
+  const extra = [];
+  photosOf(p, n).forEach(ph => {
+    const num = +((String(ph.text).match(/correction (\d+)/) || [])[1] || 0);
+    const it = num && list.find(m => m.num === num && m.kind !== "pending");
+    if (it && !it.photoFile) it.photoFile = ph.ref.slice(6);
+    else extra.push({ ...ph, num: "", kind: ph.done ? "done" : "sent", photoFile: ph.ref.slice(6), photoOnly: true });
+  });
+  return extra;
+}
+// A close-up of the design around a pin, with the pin drawn on it: what to change, at a glance.
+const cropCache = new Map();
+function cropSrc(p, fileId, x, y) {
+  const k = fileId + "|" + x + "|" + y;
+  if (!cropCache.has(k)) cropCache.set(k, (async () => {
+    const im = await loadImg(await imageSrc(p, fileId));
+    const W = im.naturalWidth, H = im.naturalHeight, size = Math.min(W, H) * 0.3;
+    const sx = Math.max(0, Math.min(W - size, x / 100 * W - size / 2)), sy = Math.max(0, Math.min(H - size, y / 100 * H - size / 2));
+    const c = makeCanvas(240, 240), g = c.getContext("2d");
+    g.fillStyle = "#fff"; g.fillRect(0, 0, 240, 240); g.imageSmoothingQuality = "high";
+    g.drawImage(im, sx, sy, size, size, 0, 0, 240, 240);
+    const px = (x / 100 * W - sx) / size * 240, py = (y / 100 * H - sy) / size * 240;
+    g.lineWidth = 4; g.strokeStyle = "#E5322D"; g.beginPath(); g.arc(px, py, 26, 0, Math.PI * 2); g.stroke();
+    g.lineWidth = 2; g.strokeStyle = "#fff"; g.beginPath(); g.arc(px, py, 30, 0, Math.PI * 2); g.stroke();
+    return c.toDataURL("image/jpeg", 0.85);
+  })().catch(e => { cropCache.delete(k); throw e; }));
+  return cropCache.get(k);
+}
+// Fills every close-up and photo inside root: [data-crop] (page, x, y), img[data-file] (sent photos), img[data-pp] (unsent photos).
+function fillCorrections(root, p, draft) {
+  $$("[data-crop]", root).forEach(el => {
+    const pg = draft && draft.pages[el.dataset.page];
+    if (!pg) { el.remove(); return; }
+    cropSrc(p, pg.preview, +el.dataset.x, +el.dataset.y).then(src => { const im = $("img", el); if (im) im.src = src; }).catch(() => {});
+  });
+  hydrate(root, p);
+  $$("img[data-pp]", root).forEach(im => idb.get(im.dataset.pp).then(v => { if (v) im.src = v; }).catch(() => {}));
+  $$(".citem .photo img", root).forEach(im => im.addEventListener("click", e => { e.stopPropagation(); if (im.src) showPhoto(im.src); }));
+}
+function showPhoto(src) {
+  if (dlg.open) dlg.close();
+  openDialog(`<div class="dbody"><img class="photo-view" src="${esc(src)}" alt="Photo"><div class="row" style="justify-content:flex-end"><a class="btn" href="${esc(src)}" download="correction-photo.jpg">Download</a><button class="btn" data-close>Close</button></div></div>`, null, "wide");
+}
+function fillFormCrop(root, p, draft, it) {
+  const el = $("#cfCrop", root);
+  if (!el || !it.page || it.x === null || it.x === undefined || !draft.pages[it.page]) return;
+  cropSrc(p, draft.pages[it.page].preview, it.x, it.y).then(src => { $("img", el).src = src; }).catch(() => {});
+}
+// The correction form, used in the full view (sheet) and in the dialog on a computer.
+function corrFormHTML(it, editing, inSheet) {
+  const [cat, body] = splitCat(it.text);
+  const where = it.page ? slotLabel(C.p.config, it.page) : "General correction (whole design)";
+  const pinned = it.page && it.x !== null && it.x !== undefined;
+  return `<div class="sheet-top">${pinned ? `<span class="crop" id="cfCrop"><img alt="Close-up of the spot"></span>` : ""}
+      <div style="flex:1;display:flex;flex-direction:column;gap:2px"><b>${editing ? "Edit correction" : pinned ? "What should change here?" : "What should change?"}</b>
+      <span class="small muted">${esc(where)}</span>${inSheet && pinned && !editing ? `<span class="hint-move">Wrong spot? Tap the design again to move the pin.</span>` : ""}</div></div>
+    <div class="cats" role="group" aria-label="Type of change">${CATS.map(c => `<button type="button" data-cat="${esc(c[0])}" aria-pressed="${c[0] === cat}">${esc(c[0])}</button>`).join("")}</div>
+    <textarea name="text" rows="3" maxlength="1800" placeholder="${esc((CATS.find(c => c[0] === cat) || ["", "e.g. The groom's father's name should be spelled …"])[1])}">${esc(body)}</textarea>
+    <div class="photo-row" id="cfPhoto"></div>
+    <div class="row" style="justify-content:flex-end">${editing ? `<button type="button" class="btn ghost" id="cfDel" style="margin-right:auto;color:var(--bad)">Delete</button>` : ""}
+      <button type="button" class="btn" data-cf-cancel>Cancel</button><button class="btn primary">${editing ? "Save" : "Add correction"}</button></div>`;
+}
+function bindCorrForm(root, it, h) {
+  let cat = splitCat(it.text)[0], photo = it.photo || "";
+  const ta = $("textarea", root);
+  const photoRow = () => {
+    const box = $("#cfPhoto", root);
+    box.innerHTML = photo
+      ? `<img data-pp="${esc(photo)}" alt="Your photo"><span class="small muted" style="flex:1">Photo added</span><button type="button" class="btn ghost" id="cfPhotoDel" style="color:var(--bad)">Remove</button>`
+      : `<label class="btn attach">📷 Add a photo<input type="file" accept="image/*" id="cfFile"></label><span class="small muted" style="flex:1">Optional: a new photo, or a screenshot of the right text</span>`;
+    $$("img[data-pp]", box).forEach(im => idb.get(im.dataset.pp).then(v => { if (v) im.src = v; }));
+    $("#cfPhotoDel", box) && $("#cfPhotoDel", box).addEventListener("click", () => { if (photo !== it.photo) idb.del(photo).catch(() => {}); photo = ""; photoRow(); });
+    $("#cfFile", box) && $("#cfFile", box).addEventListener("change", async e => {
+      const f = e.target.files[0]; if (!f) return;
+      box.innerHTML = `<span class="spinner"></span><span class="small muted">Adding photo…</span>`;
+      try {
+        const [r] = await readFile(f, 1600);
+        const data = scaled(r.canvas, 1600).toDataURL("image/jpeg", 0.82);
+        const k = "pp:" + rid(12);
+        await idb.put(k, data); photo = k;
+      } catch (err) { toast(err.message || "Couldn't add that photo.", true); }
+      photoRow();
+    });
+  };
+  photoRow();
+  fillFormCrop(root, h.project, h.draft, it);
+  $$("[data-cat]", root).forEach(b => b.addEventListener("click", () => {
+    cat = cat === b.dataset.cat ? "" : b.dataset.cat;
+    $$("[data-cat]", root).forEach(x => x.setAttribute("aria-pressed", x.dataset.cat === cat));
+    ta.placeholder = (CATS.find(c => c[0] === cat) || ["", "Describe the change"])[1];
+    ta.focus();
+  }));
+  setTimeout(() => ta.focus(), 60);
+  $("[data-cf-cancel]", root).addEventListener("click", e => { e.preventDefault(); if (photo && photo !== it.photo) idb.del(photo).catch(() => {}); h.onCancel(); });
+  $("#cfDel", root) && $("#cfDel", root).addEventListener("click", e => { e.preventDefault(); h.onDelete && h.onDelete(); });
+  root.onsubmit = e => {
+    e.preventDefault();
+    let text = ta.value.trim();
+    if (!text && photo) text = "Please use the photo I added.";
+    if (!text) { toast("Write what should change.", true); ta.focus(); return; }
+    h.onSave({ page: it.page || "", x: it.x ?? null, y: it.y ?? null, text: (cat ? cat + ": " : "") + text, ...(photo ? { photo } : {}) });
+  };
 }
 
 /* ======================= card viewer ======================= */
@@ -1074,10 +1329,17 @@ function mountViewer(el, o) {
 }
 
 function correctionItem(cfg, m, opts = {}) {
-  const where = m.page ? slotLabel(cfg, m.page) + (m.x !== null && m.x !== undefined ? " · pin " + m.num : "") : "General";
-  return `<li class="citem ${m.kind}" data-num="${m.num}" ${m.page ? `data-page="${esc(m.page)}"` : ""}>
-    <span class="num">${m.num}</span>
-    <div><div class="txt">${esc(m.text)}</div><div class="where">${esc(where)}${m.kind === "done" ? " · fixed" : ""}${opts.showTime && m.time ? " · " + esc(fmtDate(m.time)) : ""}</div></div>
+  const pinned = m.page && m.x !== null && m.x !== undefined && m.x !== "";
+  const where = m.photoOnly ? (m.page ? slotLabel(cfg, m.page) + " · photo" : "Photo")
+    : m.page ? slotLabel(cfg, m.page) + (pinned ? " · pin " + m.num : "") : "General";
+  const v2 = opts.v2;
+  const text = m.photoOnly ? String(m.text).replace(PHOTO_MARK, "Photo") : m.photoFile ? String(m.text).replace(/ \(photo attached\)$/, "") : m.text;
+  const photo = m.photoFile ? `<span class="photo"><img data-file="${esc(m.photoFile)}" alt="Photo from the customer">Photo · tap to see it big</span>`
+    : m.photo ? `<span class="photo"><img data-pp="${esc(m.photo)}" alt="Your photo">Photo added</span>` : "";
+  return `<li class="citem ${m.kind} ${v2 ? "v2" : ""} ${v2 && !pinned ? "nocrop" : ""}" data-num="${m.num}" ${m.page ? `data-page="${esc(m.page)}"` : ""}>
+    <span class="num">${m.photoOnly ? "📷" : m.num}</span>
+    ${v2 && pinned ? `<button type="button" class="crop" data-crop data-page="${esc(m.page)}" data-x="${m.x}" data-y="${m.y}" aria-label="Close-up of correction ${m.num}"><img alt=""></button>` : ""}
+    <div><div class="txt">${v2 ? catText(text) : esc(text)}</div>${photo}<div class="where">${esc(where)}${m.kind === "done" ? " · fixed" : ""}${opts.showTime && m.time ? " · " + esc(fmtDate(m.time)) : ""}</div></div>
     <div class="row">${opts.actions ? opts.actions(m) : ""}</div></li>`;
 }
 
@@ -1122,7 +1384,7 @@ function trackerHTML(p) {
     `<li class="${done ? "done" : i === now ? "now" : ""}"><span class="dot">${done ? "✓" : i + 1}</span><b>${esc(t)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</li>`).join("")}</ol>
     <p class="track-now">Step ${now < 0 ? steps.length : now + 1} of ${steps.length}: <b>${esc(cur[0])}</b>${cur[1] ? " · " + esc(cur[1]) : ""}</p>`;
 }
-const designRequests = p => p.messages.filter(m => m.type === "design").sort((a, b) => a.time < b.time ? 1 : -1);
+const designRequests = p => p.messages.filter(m => m.type === "design" && !isPhoto(m)).sort((a, b) => a.time < b.time ? 1 : -1);
 // The customer's board design, with buttons to switch to a catalogue design or their own.
 function designPanelHTML(p) {
   const reqs = designRequests(p);
@@ -1148,7 +1410,7 @@ function chooseDesign(mode) {
   const p = C.p, boards = p.config.pages;
   const booked = String((p.orderInfo || {}).product || "").split(",").map(x => x.trim());
   let ed = booked.find(x => CATALOGUE[x]) || "Standard", pick = "", own = "";
-  const name = $("#cName") ? $("#cName").value.trim() : "";
+  const name = store.get("meraki-approval-name", "");
   openDialog(`<form id="dForm"><h2>${mode === "cat" ? "Choose a design" : "Upload your own design"}</h2>
     ${mode === "cat" ? `<div class="seg" role="group" aria-label="Edition">${Object.keys(CATALOGUE).map(k => `<button type="button" data-ed="${k}" aria-pressed="${k === ed}">${k}</button>`).join("")}</div>
       <div class="cgrid" id="cgrid"></div>`
@@ -1408,7 +1670,8 @@ async function buildPdf(p, opt) {
 function header(right = "") {
   return `<header class="top"><a class="brand" href="${TOKEN ? "#" : "#/"}"><img src="meraki-logo.png" alt="The Meraki Event">
     <span>Design approval</span></a><div class="top-right">${right}</div></header>
-    ${DEMO ? `<div class="note warn small"><b>Demo mode.</b> Everything is saved only in this browser, so customer links work only here. Connect the Google Sheet (see README) to share links with customers.</div>` : ""}`;
+    ${DEMO ? `<div class="note warn small"><b>Practice mode.</b> Made-up files, saved only on this device. Nothing here reaches the Google Sheet or any customer.</div>`
+      : /approval-test/.test(location.pathname) && !TOKEN ? `<div class="note gold small"><b>Test version.</b> Same files and customers as the live portal. Customers still get the live portal link until it goes live.</div>` : ""}`;
 }
 function fail(e) {
   app.innerHTML = header() + `<div class="panel empty"><h2>${esc(e.code === "notfound" || e.code === "denied" ? "This link isn't valid" : "Couldn't load")}</h2>
@@ -1434,14 +1697,14 @@ function renderLogin() {
       try { await Remote.list(); }
       catch (err) { auth = null; $("#loginMsg").textContent = err.code === "denied" ? "Wrong passcode." : err.message; return; }
     }
-    store.set("meraki-approval-editor", auth);
+    store.set(AUTH_KEY, auth);
     route();
   });
 }
 const editorHeader = () => header(`<span>${esc(auth.name)}</span><button class="btn ghost" id="signout">Sign out</button>`);
 function bindHeader() {
   const b = $("#signout");
-  b && b.addEventListener("click", () => { store.del("meraki-approval-editor"); auth = null; location.hash = "#/"; route(); });
+  b && b.addEventListener("click", () => { store.del(AUTH_KEY); auth = null; location.hash = "#/"; route(); });
 }
 
 /* ======================= editor: dashboard ======================= */
@@ -1456,7 +1719,7 @@ async function renderDashboard() {
   try { list = await api.list(); }
   catch (e) {
     if (rid !== routeId) return;
-    if (e.code === "denied") { auth = null; store.del("meraki-approval-editor"); return route(); }
+    if (e.code === "denied") { auth = null; store.del(AUTH_KEY); return route(); }
     return old ? toast("Couldn't refresh: " + e.message, true) : fail(e);
   }
   if (rid !== routeId) return;
@@ -1664,6 +1927,11 @@ function renderNew() {
     } catch (err) { toast(err.message, true); btn.disabled = false; btn.textContent = "Create file"; }
   });
   setMode(newMode);
+  if (NEW_PREFILL) {
+    setMode("order");
+    $("#orderSearch input").value = NEW_PREFILL; NEW_PREFILL = "";
+    $("#orderSearch").requestSubmit();
+  }
 }
 
 /* ======================= editor: customer file ======================= */
@@ -1677,7 +1945,7 @@ async function renderProject(id) {
   try { fresh = await api.project(id); }
   catch (e) {
     if (rid !== routeId) return;
-    if (e.code === "denied") { auth = null; store.del("meraki-approval-editor"); return route(); }
+    if (e.code === "denied") { auth = null; store.del(AUTH_KEY); return route(); }
     return old ? toast("Couldn't refresh: " + e.message, true) : fail(e);
   }
   if (rid !== routeId) return;
@@ -1724,7 +1992,7 @@ function drawProject() {
       <div class="row">
         <button class="btn" id="copyLink">Copy customer link</button>
         ${p.phone ? `<a class="btn ${p.status === "review" ? "primary" : ""}" id="wa" target="_blank" rel="noopener" href="${esc(waLink(p.phone, shareText(p)))}">Send on WhatsApp</a>` : ""}
-        <a class="btn ghost" href="${esc(customerLink(p))}" target="_blank" rel="noopener">Open customer view ↗</a>
+        <a class="btn ghost" href="${esc(customerLink(p, true))}" target="_blank" rel="noopener">Open customer view ↗</a>
       </div>
     </section>
     ${p.status === "approved" ? approvedPanel(p) : ""}
@@ -1932,25 +2200,41 @@ function drawSharedDraft(n) {
   const p = E.p, cfg = p.config, d = p.drafts.find(x => x.n === n);
   const isLast = latest(p) && latest(p).n === n;
   const list = corrections(p, n);
+  const extraPhotos = withPhotos(p, n, list);
+  const fixed = list.filter(m => m.done).length;
   const body = $("#tabBody");
+  const doneBox = m => `<label class="small row" style="gap:6px;cursor:pointer;min-height:40px"><input type="checkbox" data-done="${esc(m.id)}" ${m.done ? "checked" : ""} style="width:20px;height:20px"> Fixed</label>`;
   body.innerHTML = `<div class="grid-2">
     <div id="viewer"></div>
     <section class="panel">
       <div class="panel-head"><h2>Corrections on draft ${n}</h2><span class="small muted">Shared ${esc(fmtDate(d.shared))}${d.editor ? " by " + esc(d.editor) : ""}</span></div>
-      ${list.length ? `<ul class="clist">${list.map(m => correctionItem(cfg, m, { showTime: true,
-        actions: m => `<label class="small row" style="gap:4px;cursor:pointer"><input type="checkbox" data-done="${esc(m.id)}" ${m.done ? "checked" : ""}> Fixed</label>` })).join("")}</ul>`
+      ${list.length ? `<div style="display:flex;flex-direction:column;gap:6px"><div class="row" style="justify-content:space-between"><b class="small">${fixed} of ${list.length} fixed</b>
+          <button class="btn" id="copyAll" style="min-height:36px;padding:6px 14px">Copy all as text</button></div>
+          <div class="prog"><i style="width:${Math.round(fixed / list.length * 100)}%"></i></div></div>
+        <ul class="clist">${list.map(m => correctionItem(cfg, m, { v2: true, showTime: true, actions: doneBox })).join("")}
+          ${extraPhotos.map(m => correctionItem(cfg, m, { v2: true, showTime: true, actions: doneBox })).join("")}</ul>
+        <p class="small muted">Tap a close-up to open that spot zoomed in.</p>`
         : `<p class="muted">${isLast && p.status === "review" ? "Waiting for the customer to check this draft." : "No corrections on this draft."}</p>`}
       <h3>Messages</h3>
       <div id="thread">${threadHTML(p, n, "editor", true)}</div>
       <form id="reply" class="field" style="gap:8px"><textarea name="text" rows="2" placeholder="Reply to ${esc(p.customer)}…" required></textarea>
         <div class="row" style="justify-content:flex-end"><button class="btn">Send reply</button></div></form>
     </section></div>`;
+  const open = (slot, focus) => fullView({ project: p, draft: d, start: slot, focus, pins: () => { const l = corrections(p, n); withPhotos(p, n, l); return l; }, editable: false });
   const viewer = mountViewer($("#viewer"), { project: p, draft: d, getPins: () => list, onPin: m => flashItem(m.num),
-    tapHint: "Tap a page to see it full screen.", onOpen: slot => fullView({ project: p, draft: d, start: slot, pins: () => list, editable: false }) });
+    tapHint: "Tap a page to see it full screen.", onOpen: slot => open(slot) });
+  fillCorrections(body, p, d);
+  $$("[data-crop]", body).forEach(c => c.addEventListener("click", e => { e.stopPropagation(); open(c.dataset.page, { x: +c.dataset.x, y: +c.dataset.y }); }));
   $$(".clist .citem[data-page]", body).forEach(li => li.addEventListener("click", e => {
-    if (e.target.closest("label")) return;
+    if (e.target.closest("label") || e.target.closest(".photo") || e.target.closest("[data-crop]")) return;
     viewer.show(li.dataset.page, +li.dataset.num);
   }));
+  $("#copyAll") && $("#copyAll").addEventListener("click", async () => {
+    const text = `${p.customer}${(p.order || {}).orderId ? " (" + p.order.orderId + ")" : ""} · corrections on draft ${n}\n\n` + list.map(m =>
+      `${m.num}. [${m.page ? slotLabel(cfg, m.page) : "General"}] ${m.text}${m.photoFile ? " (photo in portal)" : ""}${m.done ? "  ✓ fixed" : ""}`).join("\n");
+    try { await navigator.clipboard.writeText(text); toast("Corrections copied. Paste them anywhere."); }
+    catch (e) { openDialog(`<div class="dbody"><h2>Corrections</h2><textarea rows="10" readonly onfocus="this.select()">${esc(text)}</textarea><button class="btn" data-close>Close</button></div>`); }
+  });
   $$("[data-done]", body).forEach(cb => cb.addEventListener("change", async () => {
     try { E.p = await api.act(p.id, "done", { msg: cb.dataset.done, done: cb.checked }); drawSharedDraft(n); }
     catch (e) { toast(e.message, true); cb.checked = !cb.checked; }
@@ -1994,11 +2278,12 @@ function drawCustomer() {
   const board = boardJob(p) && p.status !== "approved";
   const intro = (extra, note) => `<section class="panel">
       <div class="panel-head"><div><span class="eyebrow">${esc(formatName(p))}${p.orderInfo && p.orderInfo.orderId ? " · Order " + esc(p.orderInfo.orderId) : ""}</span>
-        <h1 style="font-size:1.75rem">Hello ${esc(p.customer)}</h1></div>${extra}</div>
+        <h1 style="font-size:1.6rem">Hello ${esc(p.customer)}</h1></div>${extra}</div>
       ${trackerHTML(p)}
       ${note}
     </section>`;
   if (!last) {
+    app.classList.remove("has-mbar");
     app.innerHTML = header(right) + intro("", `<div class="note gold"><b>Your booking is confirmed.</b> Our designers are preparing draft 1. ${esc(CONFIG.studio)} will message you on WhatsApp as soon as it's ready to check on this page.</div>`)
       + (board ? designPanelHTML(p) : "");
     bindDesignPanel();
@@ -2011,105 +2296,110 @@ function drawCustomer() {
   const final = last.n >= p.draftsAllowed;
   const pending = canEdit ? store.get(pendingKey(n), []) : [];
   const list = corrections(p, n, pending);
+  const extraPhotos = withPhotos(p, n, list);
   const sentHere = list.filter(m => m.kind !== "pending");
   const steps = Array.from({ length: p.draftsAllowed }, (_, i) => i + 1).map(i =>
     `<span class="${i < last.n || (approved && i === last.n) ? "done" : i === last.n ? "now" : i === p.draftsAllowed ? "final" : ""}">Draft ${i}${i === p.draftsAllowed ? " (final)" : ""}</span>`).join("")
     + `<span class="${approved ? "now" : ""}">Approved</span>`;
+  const howTo = canEdit && !list.length ? `<ol class="how"><li><b>1</b>Tap a page to open it big. Pinch or double-tap to zoom.</li>
+      <li><b>2</b>Tap the exact spot that's wrong and write the change.</li><li><b>3</b>Add all changes, then press Send once.</li></ol>` : "";
+  const item = m => correctionItem(cfg, m, { v2: true, actions: m => m.kind === "pending"
+    ? `<button class="btn ghost small" data-edit="${m.pi}">Edit</button><button class="btn ghost small" data-del="${m.pi}" aria-label="Delete correction ${m.num}">✕</button>`
+    : `<span class="chip ${m.kind === "done" ? "ok" : "gold"}">${m.kind === "done" ? "Fixed" : "Sent"}</span>` });
+  const msgCount = shared(p).reduce((a, x) => a + p.messages.filter(m => m.draft === x.n && m.type !== "design").length, 0);
 
   app.innerHTML = header(right) + intro(shared(p).length > 1 ? `<label class="small row" style="gap:6px">Viewing <select id="draftSel" style="width:auto">${shared(p).map(x => `<option value="${x.n}" ${x.n === n ? "selected" : ""}>Draft ${x.n}${x.n === last.n ? " (latest)" : ""}</option>`).join("")}</select></label>` : "",
       `<div class="steps">${steps}</div>
       ${approved ? `<div class="note ok"><b>You approved draft ${p.approvedDraft} on ${esc(fmtDay(p.approvedAt))}.</b> Thank you! Your design now goes to print.</div>`
         : !viewingLatest ? `<div class="note">This is an older draft. <a href="#" id="toLatest">Go to the latest draft ${last.n}</a> to send corrections or approve.</div>`
-        : p.status === "corrections" ? `<div class="note gold">We've received your corrections on draft ${n}. ${final ? CONFIG.studio + " will get in touch about them." : `We're preparing draft ${n + 1}.`} You can still add more corrections below.</div>`
+        : p.status === "corrections" && !pending.length ? `<div class="note gold">We've received your corrections on draft ${n}. ${final ? CONFIG.studio + " will get in touch about them." : `We're preparing draft ${n + 1}.`} You can still add more corrections below.</div>`
         : `<div class="note ${final ? "warn" : "gold"}">${final
-          ? `<b>This is your final draft (${n} of ${p.draftsAllowed}).</b> Please check everything carefully and approve. If something is still wrong, mark it below.`
-          : `<b>Draft ${n} of ${p.draftsAllowed}.</b> Check every page: names, dates, times, venue, phone numbers and the QR code. Mark all corrections at once, because you get ${p.draftsAllowed} drafts in total.`}</div>`}`)
+          ? `<b>This is your final draft (${n} of ${p.draftsAllowed}).</b> Please check everything carefully and approve. If something is still wrong, mark it now.`
+          : `<b>Draft ${n} of ${p.draftsAllowed}.</b> Check names, dates, times, venue, phone numbers and the QR code, and mark all corrections together.`}</div>`}
+      ${howTo}`)
     + (approved ? deliveryCardHTML(p) : "") + `
     <div class="grid-2">
       <div id="viewer"></div>
       <div style="display:flex;flex-direction:column;gap:20px">
         ${board ? designPanelHTML(p) : ""}
         ${canEdit ? `<section class="panel" id="corrPanel">
-          <div class="panel-head"><h2>Your corrections</h2><span class="small muted">${pending.length} not sent yet</span></div>
-          <p class="small muted">Tap on the design where something needs to change, then write what to change. You can also add a general note.</p>
-          ${list.length ? `<ul class="clist">${list.map(m => correctionItem(cfg, m, { actions: m => m.kind === "pending"
-            ? `<button class="btn ghost small" data-edit="${m.pi}">Edit</button><button class="btn ghost small" data-del="${m.pi}" aria-label="Delete correction ${m.num}">✕</button>` : `<span class="chip ${m.kind === "done" ? "ok" : "gold"}">${m.kind === "done" ? "Fixed" : "Sent"}</span>` })).join("")}</ul>` : ""}
-          <button class="btn" id="addGeneral">+ Add a general correction</button>
-          <label class="field">Your name <span class="hint">So we know who sent the corrections</span><input type="text" id="cName" maxlength="60" value="${esc(store.get("meraki-approval-name", "") || p.customer)}"></label>
-          <button class="btn primary big" id="sendCorr" ${pending.length ? "" : "disabled"}>Send ${pending.length || ""} correction${pending.length === 1 ? "" : "s"} to ${esc(CONFIG.studio)}</button>
+          <div class="panel-head"><h2>Your corrections</h2><span class="small muted">${pending.length ? pending.length + " not sent yet" : sentHere.length ? sentHere.length + " sent" : ""}</span></div>
+          ${list.length || extraPhotos.length ? `<ul class="clist">${list.map(item).join("")}${extraPhotos.map(item).join("")}</ul>`
+            : `<p class="small muted">No corrections yet. Tap on the design where something needs to change.</p>`}
+          <div class="row"><button class="btn" id="markBtn">✎ Mark on the design</button><button class="btn" id="addGeneral">+ General correction</button></div>
+          <button class="btn primary big" id="sendCorr" ${pending.length ? "" : "disabled"}>${pending.length ? `Review & send ${pending.length} correction${pending.length === 1 ? "" : "s"}` : "Send corrections"}</button>
         </section>
         <section class="panel" style="border-color:var(--ok)">
           <h2>Everything correct?</h2>
           <p class="small muted">Approve draft ${n} when every page is right. After approval the design goes to print and can't be changed.</p>
-          <button class="btn ok big" id="approve" ${pending.length ? "disabled title='Send or delete your unsent corrections first'" : ""}>Approve draft ${n} for printing</button>
+          <button class="btn ok big" id="approve" ${pending.length ? "disabled" : ""}>Approve draft ${n} for printing</button>
           ${pending.length ? `<span class="small muted">Send or delete your unsent corrections first.</span>` : ""}
-        </section>` : sentHere.length ? `<section class="panel"><h2>Corrections on draft ${n}</h2><ul class="clist">${sentHere.map(m => correctionItem(cfg, m)).join("")}</ul></section>` : ""}
-        <section class="panel"><h2>Messages</h2>${shared(p).slice().reverse().map(x => `<div style="display:flex;flex-direction:column;gap:6px"><span class="eyebrow">Draft ${x.n}</span>${threadHTML(p, x.n, "customer", x.n === n)}</div>`).join("")}</section>
+        </section>` : sentHere.length || extraPhotos.length ? `<section class="panel"><h2>Corrections on draft ${n}</h2><ul class="clist">${sentHere.map(m => correctionItem(cfg, m, { v2: true })).join("")}${extraPhotos.map(m => correctionItem(cfg, m, { v2: true })).join("")}</ul></section>` : ""}
+        <details class="panel" ${msgCount ? "open" : ""}><summary style="cursor:pointer"><h2 style="display:inline">Messages</h2> <span class="small muted">${msgCount || "none yet"}</span></summary>
+          ${shared(p).slice().reverse().map(x => `<div style="display:flex;flex-direction:column;gap:6px;margin-top:10px"><span class="eyebrow">Draft ${x.n}</span>${threadHTML(p, x.n, "customer", x.n === n)}</div>`).join("")}</details>
+        ${problemLink(p)}
       </div>
     </div>`;
 
-  const openFull = slot => fullView({
-    project: p, draft: d, start: slot, n, editable: canEdit,
-    pins: () => corrections(p, n, canEdit ? store.get(pendingKey(n), []) : []),
+  const openFull = (slot, focus) => fullView({
+    project: p, draft: d, start: slot, n, editable: canEdit, focus,
+    pins: () => { const l = corrections(p, n, canEdit ? store.get(pendingKey(n), []) : []); withPhotos(p, n, l); return l; },
+    pendingCount: () => store.get(pendingKey(n), []).length,
+    onSend: () => reviewAndSend(),
     onClose: changed => { if (changed) drawCustomer(); }
   });
   C.viewer = mountViewer($("#viewer"), {
     project: p, draft: d, view: C.viewIndex, getPins: () => list,
-    tapHint: canEdit ? "Click on the design to mark a correction, or open the full view." : "Tap a page to see it full screen.",
-    tapHintPhone: canEdit ? "Tap a page to open it full screen, then tap the spot that needs a change." : "Tap a page to see it full screen.",
+    tapHint: canEdit ? "Click on the design to mark a correction, or open it big." : "Tap a page to see it full screen.",
+    tapHintPhone: canEdit ? "Tap a page to open it big, then tap the spot that needs a change." : "Tap a page to see it full screen.",
     onTap: canEdit ? (slot, x, y) => composeCorrection({ page: slot, x, y }) : null,
     onOpen: openFull,
     onPin: m => m.kind === "pending" ? composeCorrection(pending[m.pi], m.pi) : flashItem(m.num)
   });
-  // Phones: the two main actions stay at the bottom of the screen.
+  fillCorrections(app, p, d);
+  const firstPage = () => cfg.views[C.viewIndex] ? cfg.views[C.viewIndex].pages[0] : cfg.pages[0].key;
+  // Phones: the two main actions stay at the bottom of the screen. Marking corrections comes first.
   if (canEdit) {
     app.classList.add("has-mbar");
     app.insertAdjacentHTML("beforeend", `<div class="mbar">
-      <button class="btn" id="mFull">⤢ Full view</button>
-      ${pending.length ? `<button class="btn primary" id="mSend">Send ${pending.length} correction${pending.length === 1 ? "" : "s"}</button>`
-        : `<button class="btn ok" id="mApprove">Approve</button>`}</div>`);
-    $("#mFull").addEventListener("click", () => openFull(cfg.views[C.viewIndex] ? cfg.views[C.viewIndex].pages[0] : cfg.pages[0].key));
-    $("#mSend") && $("#mSend").addEventListener("click", () => $("#sendCorr").click());
+      <button class="btn ${pending.length ? "" : "primary"}" id="mFull">✎ Mark corrections</button>
+      ${pending.length ? `<button class="btn primary" id="mSend">Send ${pending.length}</button>`
+        : `<button class="btn" id="mApprove" style="color:var(--ok);border-color:var(--ok)">Approve</button>`}</div>`);
+    $("#mFull").addEventListener("click", () => openFull(firstPage()));
+    $("#mSend") && $("#mSend").addEventListener("click", () => reviewAndSend());
     $("#mApprove") && $("#mApprove").addEventListener("click", () => $("#approve").click());
   } else app.classList.remove("has-mbar");
   $$("[data-v]", $("#viewer")).forEach(b => b.addEventListener("click", () => C.viewIndex = +b.dataset.v));
   $("#draftSel") && $("#draftSel").addEventListener("change", e => { C.view = +e.target.value; drawCustomer(); });
   $("#toLatest") && $("#toLatest").addEventListener("click", e => { e.preventDefault(); C.view = last.n; drawCustomer(); });
   $$(".clist .citem[data-page]").forEach(li => li.addEventListener("click", e => {
-    if (e.target.closest("button")) return;
-    C.viewer.show(li.dataset.page, +li.dataset.num);
+    if (e.target.closest("button") || e.target.closest(".photo")) return;
+    const m = list.find(x => x.num === +li.dataset.num);
+    if (narrow() && m && m.x !== null && m.x !== undefined) openFull(m.page, { x: m.x, y: m.y });
+    else C.viewer.show(li.dataset.page, +li.dataset.num);
   }));
   bindDesignPanel();
   if (!canEdit) return;
-  $("#cName").addEventListener("change", e => store.set("meraki-approval-name", e.target.value.trim()));
+  $("#markBtn").addEventListener("click", () => openFull(firstPage()));
   $("#addGeneral").addEventListener("click", () => composeCorrection({ page: "", x: null, y: null }));
   $$("[data-edit]").forEach(b => b.addEventListener("click", () => composeCorrection(pending[+b.dataset.edit], +b.dataset.edit)));
   $$("[data-del]").forEach(b => b.addEventListener("click", () => {
-    const list = store.get(pendingKey(n), []); list.splice(+b.dataset.del, 1); store.set(pendingKey(n), list); drawCustomer();
+    const l = store.get(pendingKey(n), []); const [gone] = l.splice(+b.dataset.del, 1); store.set(pendingKey(n), l);
+    if (gone && gone.photo) idb.del(gone.photo).catch(() => {});
+    drawCustomer();
   }));
-  $("#sendCorr").addEventListener("click", async e => {
-    const items = store.get(pendingKey(n), []);
-    if (!items.length) return;
-    const name = $("#cName").value.trim();
-    e.target.disabled = true; e.target.textContent = "Sending…";
-    try {
-      C.p = await api.customerAct(TOKEN, "message", { draft: n, name, items });
-      store.del(pendingKey(n));
-      drawCustomer();
-      toast("Corrections sent. Thank you!");
-    } catch (err) { toast(err.message, true); e.target.disabled = false; e.target.textContent = "Send corrections"; }
-  });
+  $("#sendCorr").addEventListener("click", () => reviewAndSend());
   $("#approve").addEventListener("click", () => {
     // Approving also confirms where to deliver: filled in from the booking, and editable.
-    const name = $("#cName").value.trim(), o = p.orderInfo || {};
+    const name = store.get("meraki-approval-name", "") || p.customer, o = p.orderInfo || {};
     const a = p.delivery || { name: p.customer, phone: p.phone, address: o.address, pincode: o.pincode };
     openDialog(`<form id="aForm"><h2>Approve draft ${n} for printing</h2>
       <p class="small muted">The design goes to print exactly as it is now. It can't be changed after approval.</p>
-      <label class="row" style="gap:8px;align-items:flex-start"><input type="checkbox" name="ok" data-required style="margin-top:4px">
+      <label class="row" style="gap:8px;align-items:flex-start"><input type="checkbox" name="ok" data-required style="margin-top:4px;width:20px;height:20px">
       <span>I have checked all names, dates, times, the venue, phone numbers and the QR code.</span></label>
       <h3>Where should we deliver?</h3>${addressFields(a)}
-      <div class="row" style="justify-content:flex-end"><button class="btn" data-close>Cancel</button><button class="btn ok" id="dOk">Approve & confirm delivery</button></div></form>`, d => {
-      const form = $("#aForm", d), btn = $("#dOk", d);
+      <div class="row" style="justify-content:flex-end"><button class="btn" data-close>Cancel</button><button class="btn ok" id="dOk">Approve & confirm delivery</button></div></form>`, dd => {
+      const form = $("#aForm", dd), btn = $("#dOk", dd);
       form.addEventListener("submit", async e => {
         e.preventDefault();
         if (!form.ok.checked) { toast("Please tick the box to confirm.", true); return; }
@@ -2122,33 +2412,110 @@ function drawCustomer() {
     });
   });
 }
-function composeCorrection(item, index) {
-  const p = C.p, n = C.view;
-  const editing = index !== undefined;
-  const where = item.page ? slotLabel(p.config, item.page) : "General correction";
-  openDialog(`<form id="cForm"><h2>${editing ? "Edit correction" : "What should change?"}</h2>
-    <p class="small muted">${esc(where)}${item.page && item.x !== null ? " · at the pin you placed" : ""}</p>
-    <textarea name="text" rows="4" required maxlength="2000" placeholder="e.g. The groom's father's name should be spelled …">${esc(item.text || "")}</textarea>
-    <div class="row" style="justify-content:flex-end">${editing ? `<button class="btn ghost" id="cDel" style="margin-right:auto;color:var(--bad)">Delete</button>` : ""}
-      <button class="btn" data-close>Cancel</button><button class="btn primary">${editing ? "Save" : "Add correction"}</button></div></form>`, d => {
-    const form = $("#cForm", d), ta = $("textarea", d);
-    setTimeout(() => ta.focus(), 50);
-    form.addEventListener("submit", e => {
+// One last look at every unsent correction, then all of them go together.
+function reviewAndSend() {
+  const p = C.p, n = C.view, cfg = p.config, d = p.drafts.find(x => x.n === n);
+  const items = store.get(pendingKey(n), []);
+  if (!items.length) return;
+  const final = latest(p).n >= p.draftsAllowed;
+  const list = corrections(p, n, items).filter(m => m.kind === "pending");
+  openDialog(`<form id="rForm"><h2>Send ${items.length} correction${items.length === 1 ? "" : "s"}?</h2>
+    <p class="small muted">${final ? "This is your final draft, so please make sure nothing is missing." : "Please check that nothing is missing. Sending everything together gets your next draft faster."}</p>
+    <ul class="clist review-list">${list.map(m => correctionItem(cfg, m, { v2: true })).join("")}</ul>
+    <label class="field">Your name <span class="hint">So we know who sent the corrections</span><input type="text" id="rName" maxlength="60" value="${esc(store.get("meraki-approval-name", "") || p.customer)}"></label>
+    <div class="row" style="justify-content:flex-end"><button class="btn" data-close>Add more</button><button class="btn primary" id="rSend">Send to ${esc(CONFIG.studio)}</button></div></form>`, dd => {
+    fillCorrections(dd, p, d);
+    const form = $("#rForm", dd), btn = $("#rSend", dd);
+    form.addEventListener("submit", async e => {
       e.preventDefault();
-      const text = ta.value.trim(); if (!text) return;
-      const list = store.get(pendingKey(n), []);
-      const it = { page: item.page || "", x: item.x ?? null, y: item.y ?? null, text };
-      if (editing) list[index] = it; else list.push(it);
-      store.set(pendingKey(n), list);
-      dlg.close(); drawCustomer();
-      if (!editing) toast("Added. Send all corrections together when you're done.");
-    });
-    $("#cDel", d) && $("#cDel", d).addEventListener("click", e => {
-      e.preventDefault();
-      const list = store.get(pendingKey(n), []); list.splice(index, 1); store.set(pendingKey(n), list);
-      dlg.close(); drawCustomer();
+      const name = $("#rName", dd).value.trim();
+      store.set("meraki-approval-name", name);
+      btn.disabled = true;
+      const base = corrections(p, n).length;
+      try {
+        // Photos first, so a correction is only sent once its photo is safely stored.
+        const files = [];
+        for (let i = 0; i < items.length; i++) {
+          if (!items[i].photo) continue;
+          btn.textContent = `Uploading photo…`;
+          const data = await idb.get(items[i].photo);
+          if (data) files[i] = await api.customerUpload(TOKEN, data);
+        }
+        btn.textContent = "Sending…";
+        C.p = await api.customerAct(TOKEN, "message", { draft: n, name,
+          items: items.map((it, i) => ({ page: it.page, x: it.x, y: it.y, text: it.text + (files[i] ? " (photo attached)" : "") })) });
+        store.del(pendingKey(n));
+        let lost = 0;
+        for (let i = 0; i < items.length; i++) {
+          if (!files[i]) continue;
+          try { C.p = await api.customerAct(TOKEN, "design", { file: files[i], page: items[i].page, name, text: `${PHOTO_MARK} for correction ${base + i + 1} · ${items[i].text.slice(0, 300)}` }); }
+          catch (err) { lost++; }
+        }
+        items.forEach(it => it.photo && idb.del(it.photo).catch(() => {}));
+        dlg.close(); drawCustomer();
+        toast(lost ? `Corrections sent, but ${lost} photo${lost > 1 ? "s" : ""} didn't upload. Please send ${lost > 1 ? "them" : "it"} on WhatsApp.` : "Corrections sent. Thank you!", !!lost);
+      } catch (err) { toast(err.message, true); btn.disabled = false; btn.textContent = "Send to " + CONFIG.studio; }
     });
   });
+}
+// On a computer: a dialog for one correction (pins are placed by clicking the page).
+function composeCorrection(item, index) {
+  const p = C.p, n = C.view, d = p.drafts.find(x => x.n === n);
+  const editing = index !== undefined;
+  openDialog(`<form id="cForm">${corrFormHTML(item, editing, false)}</form>`, dd => {
+    bindCorrForm($("#cForm", dd), { ...item }, {
+      project: p, draft: d,
+      onCancel: () => dlg.close(),
+      onSave: saved => {
+        const l = store.get(pendingKey(n), []);
+        if (editing) l[index] = saved; else l.push(saved);
+        store.set(pendingKey(n), l);
+        dlg.close(); drawCustomer();
+        if (!editing) toast("Added. Send all corrections together when you're done.");
+      },
+      onDelete: editing ? () => {
+        const l = store.get(pendingKey(n), []); const [gone] = l.splice(index, 1); store.set(pendingKey(n), l);
+        if (gone && gone.photo) idb.del(gone.photo).catch(() => {});
+        dlg.close(); drawCustomer();
+      } : null
+    });
+  });
+}
+// Leaving the page with unsent corrections: ask first (they stay saved on this phone either way).
+addEventListener("beforeunload", e => {
+  if (!TOKEN || !C.p || !C.view) return;
+  if (store.get(pendingKey(C.view), []).length) { e.preventDefault(); e.returnValue = ""; }
+});
+
+/* ======================= open by order ID (dashboard links) ======================= */
+let NEW_PREFILL = "";
+// "Report a problem": opens the Hub tracking page for this order with the problem form open.
+// The customer confirms with the phone number they booked with; the report reaches the team's Today page.
+function problemLink(p) {
+  const oid = (p.order || {}).orderId || (p.orderInfo || {}).orderId || "";
+  if (!oid) return "";
+  const hub = location.pathname.includes("approval-test") ? "/meraki-hub-test/" : "/meraki-hub/";
+  return `<section class="panel"><h2>Something wrong?</h2><p class="small muted">Not a design change, but a problem with your order, like a delay, delivery or payment? Tell us here.</p>
+    <a class="btn" href="${hub}?track=${encodeURIComponent(oid)}&problem=1" target="_blank" rel="noopener">Report a problem</a></section>`;
+}
+
+async function renderOrderLink(orderId) {
+  app.innerHTML = editorHeader() + `<div class="panel empty"><span class="spinner"></span><span class="small muted">Finding the approval file for ${esc(orderId)}…</span></div>`;
+  bindHeader();
+  try {
+    const found = await api.orders(orderId);
+    const o = found.find(x => String(x.orderId || "").toLowerCase() === orderId.toLowerCase());
+    const files = (o && o.files) || [];
+    if (files.length) { location.replace("#/p/" + encodeURIComponent(files[files.length - 1].id)); return; }
+  } catch (e) { /* fall through to a new file */ }
+  NEW_PREFILL = orderId;
+  location.replace("#/new");
+}
+// Inside a dashboard: tell it how tall the page is, so its frame fits without a second scroll bar.
+if (EMBED && parent !== window) {
+  const tell = () => parent.postMessage({ merakiApprovalHeight: Math.ceil(document.documentElement.scrollHeight) }, location.origin);
+  new ResizeObserver(tell).observe(document.documentElement);
+  addEventListener("load", tell);
 }
 
 /* ======================= routing ======================= */
@@ -2159,6 +2526,7 @@ function route() {
   if (!auth) return renderLogin();
   const h = location.hash;
   if (h.startsWith("#/p/")) return renderProject(decodeURIComponent(h.slice(4)));
+  if (h.startsWith("#/order/")) return renderOrderLink(decodeURIComponent(h.slice(8)));
   if (h === "#/new") return renderNew();
   renderDashboard();
 }
